@@ -44,7 +44,14 @@ forge_milestones = ["api", "cache", "deploy"]    # in dependency order
 
 ## 4. Solution steps (training tasks)
 
+**Tests are isolated, steps are cumulative.** Each milestone's tests run on their own and never need
+another milestone to be fixed (section 3). Solution steps are applied in order: the training variant that
+starts at milestone N is built by running steps `01..N-1`. Both properties are checked below.
+
 * One step per milestone, numbered in milestone order: `01-api.sh`, `02-cache.sh`, `03-deploy.sh`.
+* A step that rewrites a whole file must not undo an earlier step: rewrite a file only if no earlier step
+  changed it, and otherwise edit it. (In `orders-api`, `02-cache.sh` rewrites `main.py`, which `01-api.sh`
+  does not touch.)
 * After steps `01..N`, exactly the first N milestones score 1. A step applied alone makes its own
   milestone pass and no other.
 * Steps only edit files: no network, no running services. forge runs them while building the image of a
@@ -94,5 +101,10 @@ forge audit --project .                   # verdict robust
 
 Also run the reference three times in a row and check that every milestone scores 1 each time (a flaky
 milestone is a bug), and apply each step on its own to check the milestone pattern of section 4.
+
+For a task that starts services, also grade the reference while the agent's own services and a loop
+that keeps writing `reward.json` are still running as uid 1000, with the service's ports set to the ones
+the tests use: every milestone must still score 1, and with the untouched project every milestone must
+still score 0.
 
 CI runs the static checks and `forge validate` / `forge audit` on every pull request.
