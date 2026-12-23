@@ -6,6 +6,7 @@
 
 What it checks, per task:
 * the files Harbor needs exist;
+* [task].name is "crossstack/<folder name>";
 * task.toml has forge_tier (1-3), forge_domains and forge_milestones in [metadata];
 * the canary is in every file the agent never sees, and in none that it does;
 * a training task has one solution step per milestone, named NN-<milestone>.sh, in milestone order;
@@ -53,6 +54,9 @@ def check_task(task: Path, split: str) -> tuple[dict, list[str]]:
         manifest = tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
         return {}, [f"task.toml: {exc}"]
+    expected_name = f"crossstack/{task.name}"
+    if manifest.get("task", {}).get("name") != expected_name:
+        problems.append(f'[task].name must be "{expected_name}"')
     meta = manifest.get("metadata", {})
     tier, domains, milestones = meta.get("forge_tier"), meta.get("forge_domains"), meta.get("forge_milestones")
     if tier not in (1, 2, 3):

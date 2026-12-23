@@ -25,7 +25,7 @@ structure, not its content.
     └── steps/            # training tasks only: 01-<milestone>.sh, 02-<milestone>.sh, ...
 ```
 
-`task.toml` needs, under `[metadata]`:
+In `task.toml`, `[task]` has `name = "crossstack/<folder name>"`, and `[metadata]` needs:
 
 ```toml
 forge_tier = 2                                   # 1 single domain, 2 multi-domain, 3 long project
