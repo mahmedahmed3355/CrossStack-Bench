@@ -57,6 +57,8 @@ starts at milestone N is built by running steps `01..N-1`. Both properties are c
 * Steps only edit files: no network, no running services. forge runs them while building the image of a
   training variant.
 * Steps can run twice: write whole files (heredocs), not `sed` on a line that may already be fixed.
+* `forge tasks variants` builds the training variants from these steps (`orders-api@cache`,
+  `orders-api@deploy`); they are generated and git-ignored, so never commit them.
 
 ## 5. The instruction and the environment
 

@@ -135,7 +135,9 @@ def main(argv: list[str]) -> int:
     tasks, problems = [], []
     for split in SPLITS:
         folder = ROOT / "tasks" / split
-        for task in sorted(p for p in folder.iterdir() if p.is_dir()) if folder.is_dir() else []:
+        # folders named <task>@<milestone> are training variants made by `forge tasks variants`: generated,
+        # git-ignored, and checked by forge validate instead
+        for task in sorted(p for p in folder.iterdir() if p.is_dir() and "@" not in p.name) if folder.is_dir() else []:
             info, found = check_task(task, split)
             problems += [f"{split}/{task.name}: {p}" for p in found]
             if info:
