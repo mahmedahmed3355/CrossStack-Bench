@@ -1,0 +1,18 @@
+{
+  "accumulation": {
+    "plain_batches": {"samples": 96, "data_seed": 1, "epochs": 3, "batch_size": 16, "accum_steps": 1, "lr": 0.05, "momentum": 0.9, "hidden": 8, "seed": 3},
+    "full_windows": {"samples": 96, "data_seed": 2, "epochs": 3, "batch_size": 8, "accum_steps": 4, "lr": 0.05, "momentum": 0.9, "hidden": 8, "seed": 3},
+    "short_last_window": {"samples": 80, "data_seed": 3, "epochs": 3, "batch_size": 8, "accum_steps": 4, "lr": 0.05, "momentum": 0.9, "hidden": 8, "seed": 3},
+    "short_last_batch": {"samples": 91, "data_seed": 4, "epochs": 3, "batch_size": 8, "accum_steps": 3, "lr": 0.05, "momentum": 0.5, "hidden": 8, "seed": 3},
+    "one_leftover_batch": {"samples": 51, "data_seed": 5, "epochs": 4, "batch_size": 10, "accum_steps": 5, "lr": 0.03, "weight_decay": 0.01, "hidden": 8, "seed": 3},
+    "clipped": {"samples": 90, "data_seed": 6, "epochs": 3, "batch_size": 8, "accum_steps": 4, "lr": 0.1, "momentum": 0.9, "max_grad_norm": 1.0, "hidden": 8, "seed": 3},
+    "window_longer_than_epoch": {"samples": 30, "data_seed": 7, "epochs": 6, "batch_size": 8, "accum_steps": 16, "lr": 0.05, "hidden": 8, "seed": 3}
+  },
+  "schedule": {
+    "no_accumulation": {"samples": 64, "data_seed": 11, "epochs": 3, "batch_size": 8, "accum_steps": 1, "lr": 0.05, "warmup_updates": 5, "min_lr": 0.002, "schedule": "warmup_cosine", "momentum": 0.9, "hidden": 8, "seed": 3},
+    "no_warmup": {"samples": 60, "data_seed": 12, "epochs": 2, "batch_size": 10, "accum_steps": 1, "lr": 0.04, "schedule": "warmup_cosine", "momentum": 0.9, "hidden": 8, "seed": 3},
+    "accumulate_2": {"samples": 64, "data_seed": 13, "epochs": 4, "batch_size": 8, "accum_steps": 2, "lr": 0.05, "warmup_updates": 3, "min_lr": 0.001, "schedule": "warmup_cosine", "momentum": 0.9, "hidden": 8, "seed": 3},
+    "accumulate_4": {"samples": 96, "data_seed": 14, "epochs": 5, "batch_size": 4, "accum_steps": 4, "lr": 0.02, "warmup_updates": 8, "schedule": "warmup_cosine", "momentum": 0.9, "hidden": 8, "seed": 3},
+    "constant": {"samples": 64, "data_seed": 15, "epochs": 2, "batch_size": 8, "accum_steps": 1, "lr": 0.05, "momentum": 0.9, "hidden": 8, "seed": 3}
+  }
+}
