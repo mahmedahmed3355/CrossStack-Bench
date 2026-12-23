@@ -1,0 +1,59 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+name: tasks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    # Canary, metadata, solution steps and the compositional split; no Docker needed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_tasks.py
+
+  forge:
+    # Builds every task and checks it with forge: the reference scores 1, doing nothing scores 0,
+    # no warnings, and no shortcut earns credit.
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install forge
+        run: pip install "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
+      - name: forge validate
+        run: forge validate --project .
+      - name: No validation warnings
+        run: |
+          python - <<'PY'
+          import json, sys
+          report = json.load(open(".forge/validation.json"))
+          warned = [(t["split"], t["task_id"], t["warnings"]) for t in report["tasks"] if t["warnings"]]
+          for split, task, warnings in warned:
+              print(f"{split}/{task}: {'; '.join(warnings)}")
+          sys.exit(1 if warned else 0)
+          PY
+      - name: forge audit
+        run: forge audit --project .
+      - name: Every task is robust
+        run: |
+          python - <<'PY'
+          import json, sys
+          report = json.load(open(".forge/audit.json"))
+          bad = [(t["split"], t["task_id"], t["verdict"]) for t in report["tasks"] if t["verdict"] != "robust"]
+          for split, task, verdict in bad:
+              print(f"{split}/{task}: {verdict}")
+          sys.exit(1 if bad else 0)
+          PY
