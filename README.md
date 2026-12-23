@@ -32,7 +32,7 @@ later milestone.
 
 The test set holds **combinations of domains that never appear together in training**, while every
 domain in a test task appears on its own (or in other combinations) in training. `splits.md` lists
-which combinations are in which split, and CI checks the rule.
+which combinations are in which split; `scripts/check_tasks.py` generates it and CI checks the rule.
 
 | Split | Where | Public | Used for |
 |---|---|---|---|
@@ -87,7 +87,8 @@ forge eval --project . --split test --endpoint http://localhost:8000/v1 --endpoi
 ## Contamination policy
 
 * Never train on `tasks/test` (dev) or the private test set, and never generate training variants from them.
-* Every file carries this canary string. If a model can reproduce it, it has seen this benchmark:
+* Every file the agent never sees (task.toml, Dockerfiles, tests, solutions, docs) carries this canary
+  string. If a model can reproduce it, it has seen this benchmark:
 
   `CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89`
 
@@ -116,8 +117,10 @@ never trains on.
 
 ## Contributing
 
-New tasks are welcome. Read `CONTRIBUTING.md` (task checklist, the milestone rules, anti-cheating
-rules) and open a pull request; CI runs `forge validate` and `forge audit` on every changed task.
+New tasks are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) (task checklist, the milestone rules,
+anti-cheating rules) and open a pull request. CI runs `scripts/check_tasks.py` (canary, metadata,
+solution steps, the compositional split in [`splits.md`](splits.md)), then `forge validate` and
+`forge audit` on every task.
 
 ## License
 

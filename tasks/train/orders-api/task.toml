@@ -1,5 +1,7 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
 [task]
-name = "forge-mind/orders-api"
+name = "crossstack/orders-api"
 description = "Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app."
 keywords = ["python", "fastapi", "redis", "debugging", "deploy"]
 

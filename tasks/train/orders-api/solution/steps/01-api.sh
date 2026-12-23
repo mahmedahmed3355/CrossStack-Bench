@@ -1,4 +1,6 @@
 #!/bin/bash
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
 # Milestone api: exact decimal totals, coupon before tax, one rounding.
 set -e
 
