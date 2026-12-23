@@ -1,0 +1,25 @@
+[task]
+name = "forge-mind/orders-api"
+description = "Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app."
+keywords = ["python", "fastapi", "redis", "debugging", "deploy"]
+
+[metadata]
+category = "debugging"
+difficulty = "medium"
+forge_tier = 2
+forge_domains = ["backend", "cache", "deploy"]
+forge_milestones = ["api", "cache", "deploy"]   # order = dependency order
+
+[agent]
+user = "1000"
+timeout_sec = 1800.0
+
+[verifier]
+user = "root"
+timeout_sec = 300.0
+
+[environment]
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"
+workdir = "/app"

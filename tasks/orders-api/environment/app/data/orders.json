@@ -1,0 +1,22 @@
+[
+  {"id": 1001, "customer": "Nile Hardware", "items": [{"sku": "BOLT-M4", "quantity": 10, "unit_price": "0.125"}], "coupon": null},
+  {"id": 1002, "customer": "Delta Office", "items": [{"sku": "DESK-LAMP", "quantity": 2, "unit_price": "24.90"}, {"sku": "PAPER-A4", "quantity": 5, "unit_price": "4.35"}], "coupon": null},
+  {"id": 1003, "customer": "Luxor Prints", "items": [{"sku": "INK-CYAN", "quantity": 3, "unit_price": "18.75"}], "coupon": {"type": "fixed", "value": "10.00"}},
+  {"id": 1004, "customer": "Sinai Outdoor", "items": [{"sku": "TENT-2P", "quantity": 1, "unit_price": "129.00"}, {"sku": "ROPE-10M", "quantity": 2, "unit_price": "8.49"}], "coupon": {"type": "percent", "value": "10"}},
+  {"id": 1005, "customer": "Cairo Cafe Supply", "items": [{"sku": "CUP-PAPER", "quantity": 250, "unit_price": "0.045"}, {"sku": "LID-80MM", "quantity": 250, "unit_price": "0.022"}], "coupon": null},
+  {"id": 1006, "customer": "Aswan Crafts", "items": [{"sku": "BEAD-MIX", "quantity": 7, "unit_price": "0.35"}, {"sku": "WIRE-1MM", "quantity": 3, "unit_price": "1.15"}, {"sku": "CLASP", "quantity": 9, "unit_price": "0.45"}], "coupon": null},
+  {"id": 1007, "customer": "Harbor Books", "items": [{"sku": "NOTEBOOK", "quantity": 1, "unit_price": "1.25"}], "coupon": null},
+  {"id": 1008, "customer": "Giza Garden", "items": [{"sku": "SOIL-20L", "quantity": 4, "unit_price": "6.80"}, {"sku": "POT-CLAY", "quantity": 6, "unit_price": "3.25"}], "coupon": {"type": "fixed", "value": "5.50"}},
+  {"id": 1009, "customer": "Red Sea Diving", "items": [{"sku": "MASK-PRO", "quantity": 2, "unit_price": "54.95"}, {"sku": "FIN-STRAP", "quantity": 4, "unit_price": "3.15"}], "coupon": {"type": "percent", "value": "15"}},
+  {"id": 1010, "customer": "Oasis Pharmacy", "items": [{"sku": "GLOVES-100", "quantity": 12, "unit_price": "7.60"}], "coupon": null},
+  {"id": 1011, "customer": "Pyramid Toys", "items": [{"sku": "PUZZLE-500", "quantity": 3, "unit_price": "11.99"}, {"sku": "MARBLES", "quantity": 15, "unit_price": "0.15"}], "coupon": {"type": "fixed", "value": "3.75"}},
+  {"id": 1012, "customer": "Alex Marine", "items": [{"sku": "SHACKLE-8", "quantity": 11, "unit_price": "2.375"}], "coupon": null},
+  {"id": 1013, "customer": "Tanta Textiles", "items": [{"sku": "COTTON-M", "quantity": 18, "unit_price": "3.45"}, {"sku": "THREAD", "quantity": 24, "unit_price": "0.65"}], "coupon": {"type": "percent", "value": "12.5"}},
+  {"id": 1014, "customer": "Zamalek Studio", "items": [{"sku": "CANVAS-A3", "quantity": 5, "unit_price": "9.05"}], "coupon": null},
+  {"id": 1015, "customer": "Suez Electric", "items": [{"sku": "FUSE-5A", "quantity": 30, "unit_price": "0.115"}, {"sku": "RELAY-12V", "quantity": 2, "unit_price": "4.85"}], "coupon": null},
+  {"id": 1016, "customer": "Fayoum Farms", "items": [{"sku": "SEED-MINT", "quantity": 40, "unit_price": "0.275"}], "coupon": {"type": "fixed", "value": "25.00"}},
+  {"id": 1017, "customer": "Maadi Bikes", "items": [{"sku": "TUBE-26", "quantity": 2, "unit_price": "5.25"}, {"sku": "PATCH-KIT", "quantity": 1, "unit_price": "3.50"}], "coupon": null},
+  {"id": 1018, "customer": "Karnak Lighting", "items": [{"sku": "LED-E27", "quantity": 16, "unit_price": "2.15"}, {"sku": "DIMMER", "quantity": 1, "unit_price": "21.40"}], "coupon": {"type": "percent", "value": "5"}},
+  {"id": 1019, "customer": "Siwa Foods", "items": [{"sku": "DATES-1KG", "quantity": 8, "unit_price": "6.25"}], "coupon": {"type": "fixed", "value": "12.00"}},
+  {"id": 1020, "customer": "Minya Tools", "items": [{"sku": "DRILL-BIT", "quantity": 13, "unit_price": "1.05"}, {"sku": "ANCHOR", "quantity": 50, "unit_price": "0.085"}, {"sku": "SCREW-S", "quantity": 120, "unit_price": "0.035"}], "coupon": null}
+]
