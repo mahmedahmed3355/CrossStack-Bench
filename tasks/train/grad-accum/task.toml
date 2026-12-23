@@ -1,0 +1,27 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "forge-mind/grad-accum"
+description = "Fix gradient accumulation and the learning rate schedule in a small PyTorch training loop."
+keywords = ["python", "pytorch", "training", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "easy"
+forge_tier = 1
+forge_domains = ["pytorch"]
+forge_milestones = ["accumulation", "schedule"]   # in dependency order
+
+[agent]
+user = "1000"
+timeout_sec = 1200.0
+
+[verifier]
+user = "root"
+timeout_sec = 300.0
+
+[environment]
+cpus = 2
+memory_mb = 4096
+network_mode = "no-network"
+workdir = "/app"
