@@ -1,0 +1,128 @@
+# CrossStack-Bench
+
+Long-horizon engineering tasks for terminal agents where one problem crosses several layers of a
+system (GPU code, training, backend services, caches, containers, Kubernetes), with partial credit per
+milestone and a train/test split built to measure **compositional generalization**: can an agent that
+learned the parts on their own solve a combination it never saw?
+
+> **Status: early (v0.1, in progress).** The first pilot task is being written. There are no model
+> results yet; this README describes the design, and every number it will report will come from
+> runs anyone can reproduce.
+
+## Why another benchmark
+
+Most terminal-agent tasks live in one domain. Real incidents rarely do: a slow CUDA kernel makes an API
+time out, which makes a Kubernetes probe fail. CrossStack-Bench is built around that kind of chain, and
+around a question that matters for training agents: does learning `CUDA + PyTorch` and
+`FastAPI + Docker` separately help with `CUDA + PyTorch + FastAPI + Docker` together?
+
+It is designed for **training as well as evaluation**: every task gives partial credit per milestone (so
+reinforcement learning gets a signal on long tasks) and can generate training variants that start from a
+later milestone.
+
+## Tiers
+
+| Tier | What it measures | Milestones | Typical expert time |
+|---|---|---|---|
+| 1. Single domain | One skill in isolation (a CUDA kernel, a DDP bug, a FastAPI failure) | 1 or 2 | under 30 min |
+| 2. Multi-domain | Two or three connected domains | 3 | 30 to 90 min |
+| 3. Long-horizon project | A whole system: plan, build, debug, integrate | 4 to 6 | hours |
+
+## The split
+
+The test set holds **combinations of domains that never appear together in training**, while every
+domain in a test task appears on its own (or in other combinations) in training. `splits.md` lists
+which combinations are in which split, and CI checks the rule.
+
+| Split | Where | Public | Used for |
+|---|---|---|---|
+| train | `tasks/train` | yes | training (SFT, RL) |
+| dev | `tasks/test` in this repo | yes | checking a run while developing it |
+| test | a separate private repo, same layout | **no** | the reported results |
+
+The main test set stays private so it does not leak into future models' training data. Results on it
+are published with the exact model, configuration and run logs.
+
+## Task format
+
+Tasks use the [Harbor](https://github.com/harbor-framework/harbor) / Terminal-Bench format, so they run
+with Harbor as well as with [forge-rl](https://github.com/mahmedahmed3355/forge-rl):
+
+```
+<task>/
+├── task.toml              # [metadata] forge_tier, forge_domains, forge_milestones
+├── instruction.md         # written like a ticket: symptoms, not a list of bugs
+├── environment/           # Dockerfile and the project; no tests, no solution
+├── tests/
+│   ├── test.sh            # writes /logs/verifier/reward.json
+│   └── ...                # reference implementation and hidden cases
+└── solution/
+    ├── solve.sh           # runs every step in order
+    └── steps/             # one script per milestone (training tasks only)
+```
+
+The verifier writes one score per milestone, for example:
+
+```json
+{"api": 1, "cache": 0, "deploy": 0}
+```
+
+Every task must pass, before it is merged:
+
+* `forge validate`: the reference solution scores 1 on every milestone, and doing nothing scores 0 on
+  every milestone;
+* `forge audit`: no shortcut (empty outputs, a planted reward file, touching only the files the tests
+  mention, a background process) earns credit;
+* each solution step makes its own milestone pass, and only that one.
+
+## Running it
+
+```bash
+pip install terminal-forge-rl
+forge validate --project .
+forge audit --project .
+forge eval --project . --split test --endpoint http://localhost:8000/v1 --endpoint-model <model>
+```
+
+## Contamination policy
+
+* Never train on `tasks/test` (dev) or the private test set, and never generate training variants from them.
+* Every file carries this canary string. If a model can reproduce it, it has seen this benchmark:
+
+  `CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89`
+
+* Please exclude any file containing the canary from training data.
+
+## Related work
+
+CrossStack-Bench builds on ideas from earlier work and is not a replacement for it:
+
+* [Terminal-Bench](https://www.tbench.ai) and [Harbor](https://github.com/harbor-framework/harbor): the task format and
+  evaluation harness.
+* [TheAgentCompany](https://arxiv.org/abs/2412.14161): long-horizon tasks graded at checkpoints with partial credit.
+* [Long-Horizon-Terminal-Bench 2.0](https://arxiv.org/abs/2610.14146): long terminal tasks with periodic verifier checkpoints.
+* MettleBench, from [AgentRewind](https://arxiv.org/abs/2608.14380): progress as the longest prefix of satisfied acceptance criteria
+  (forge's `gated` milestone mode follows the same idea).
+* [Benchmarking the Residual](https://arxiv.org/abs/2607.27283): running agents from declared stage checkpoints
+  (our training variants apply this to curriculum learning).
+* [ABC-Bench](https://arxiv.org/abs/2601.11077) and [DevOps-Gym](https://arxiv.org/abs/2601.20882): backend and DevOps
+  lifecycles end to end.
+* [OMEGA](https://arxiv.org/abs/2506.18880) and [Scaling Coding Agents via Atomic Skills](https://arxiv.org/abs/2604.05013):
+  compositional generalization splits and training on component skills.
+
+For single-domain tasks evaluated without training, see the companion
+[AI Code Evaluation Benchmarks](https://github.com/mahmedahmed3355/ai-code-evaluation-benchmarks), which CrossStack-Bench
+never trains on.
+
+## Contributing
+
+New tasks are welcome. Read `CONTRIBUTING.md` (task checklist, the milestone rules, anti-cheating
+rules) and open a pull request; CI runs `forge validate` and `forge audit` on every changed task.
+
+## License
+
+To be decided before v0.1 (code and tasks may use different licenses).
+
+## Citation
+
+A `CITATION.cff` will be added with the first release.
