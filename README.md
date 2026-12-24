@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-4 tasks (3 train, 1 dev), 11 milestones, 34 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+5 tasks (3 train, 2 dev), 17 milestones, 42 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -19,6 +19,7 @@ learned the parts on their own solve a combination it never saw?
 | [`report-cache`](tasks/train/report-cache) | train | 1 | cache | keys, stampede, invalidation | 17 | Fix the Redis cache in front of slow sales reports: keys, cache stampede and invalidation. |
 | [`orders-api`](tasks/train/orders-api) | train | 2 | backend, cache, deploy | api, cache, deploy | 6 | Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app. |
 | [`model-serving`](tasks/test/model-serving) | dev | 2 | backend, pytorch | inference, batching, api | 7 | Fix wrong predictions, broken batching and a fragile API in a FastAPI service around a PyTorch model. |
+| [`model-foundry`](tasks/test/model-foundry) | dev | 3 | backend, cache, deploy, pytorch | training, registry, jobs, serving, cache, deploy | 8 | Take over a model platform: training, registry, job queue, serving, cache and deployment, until all of it matches its documents. |
 <!-- tasks:end -->
 
 `dev` tasks live in `tasks/test` and are public, for checking a run while developing it; the reported
