@@ -95,7 +95,7 @@ Every task must pass, before it is merged:
 ## Run your own agent or model
 
 The tasks are [Harbor](https://github.com/harbor-framework/harbor) tasks, checked in CI with Harbor's own
-parser, linter and harness (`scripts/harbor_check.py`), so there are three ways in.
+parser, linter and harness (`forge validate --harbor-run`), so there are three ways in.
 
 **A model behind an OpenAI-compatible API** (vLLM, a provider), with forge-rl's agent and every check
 (per-milestone scores, seen / unseen combinations, the clean room, honeypots):

@@ -24,7 +24,7 @@ jobs:
       - run: python scripts/check_tasks.py
 
   harbor:
-    # Harbor itself parses and lints every task the way forge reads it (no Docker needed).
+    # Harbor itself reads and lints every task the way forge does (forge validate --harbor, no Docker).
     needs: static
     runs-on: ubuntu-latest
     steps:
@@ -32,8 +32,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install harbor "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
-      - run: python scripts/harbor_check.py tasks/*/*/
+      - run: pip install "terminal-forge-rl[harbor] @ git+https://github.com/mahmedahmed3355/forge-rl"
+      - run: forge validate --project . --no-docker --harbor
 
   list:
     # Which tasks to build: on a pull request the ones it changes (all of them when it changes this
@@ -92,7 +92,7 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - name: Install forge
-        run: pip install "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
+        run: pip install "terminal-forge-rl[harbor] @ git+https://github.com/mahmedahmed3355/forge-rl"
       - name: Which task
         id: which
         env:
@@ -100,8 +100,9 @@ jobs:
         run: |
           echo "split=${TASK%%/*}" >> "$GITHUB_OUTPUT"
           echo "name=${TASK#*/}" >> "$GITHUB_OUTPUT"
-      - name: forge validate
-        run: forge validate --project . --split ${{ steps.which.outputs.split }} -t ${{ steps.which.outputs.name }}
+      - name: forge validate (and Harbor runs it the same way)
+        # --harbor-run: Harbor's own harness gives its oracle agent 1 and its nop agent 0 on every milestone.
+        run: forge validate --project . --split ${{ steps.which.outputs.split }} -t ${{ steps.which.outputs.name }} --harbor-run
       - name: No validation warnings
         run: |
           python - <<'PY'
@@ -114,11 +115,6 @@ jobs:
           PY
       - name: forge audit
         run: forge audit --project . --split ${{ steps.which.outputs.split }} -t ${{ steps.which.outputs.name }}
-      - name: Harbor runs it the same way
-        # Harbor's own harness: its oracle agent scores 1 and its nop agent 0 on every milestone.
-        run: |
-          pip install harbor
-          python scripts/harbor_check.py tasks/${{ matrix.task }} --run
       - name: Robust
         run: |
           python - <<'PY'
