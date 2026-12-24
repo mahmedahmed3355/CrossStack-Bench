@@ -1,0 +1,27 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/metrics-exporter"
+description = "Fix a small Prometheus metrics library: the text format, histogram buckets and thread safety."
+keywords = ["python", "prometheus", "metrics", "observability", "threads", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "easy"
+forge_tier = 1
+forge_domains = ["observability"]
+forge_milestones = ["format", "histogram", "threads"]   # in dependency order
+
+[agent]
+user = "1000"
+timeout_sec = 1800.0
+
+[verifier]
+user = "root"
+timeout_sec = 300.0
+
+[environment]
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"
+workdir = "/app"
