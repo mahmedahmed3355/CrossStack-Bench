@@ -23,6 +23,18 @@ jobs:
           python-version: "3.12"
       - run: python scripts/check_tasks.py
 
+  harbor:
+    # Harbor itself parses and lints every task the way forge reads it (no Docker needed).
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install harbor "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
+      - run: python scripts/harbor_check.py tasks/*/*/
+
   list:
     # Which tasks to build: on a pull request the ones it changes (all of them when it changes this
     # workflow or the scripts), on main, every week and by hand all of them.
@@ -102,6 +114,11 @@ jobs:
           PY
       - name: forge audit
         run: forge audit --project . --split ${{ steps.which.outputs.split }} -t ${{ steps.which.outputs.name }}
+      - name: Harbor runs it the same way
+        # Harbor's own harness: its oracle agent scores 1 and its nop agent 0 on every milestone.
+        run: |
+          pip install harbor
+          python scripts/harbor_check.py tasks/${{ matrix.task }} --run
       - name: Robust
         run: |
           python - <<'PY'
@@ -115,13 +132,14 @@ jobs:
 
   forge:
     # The check branch protection requires: every task job passed (or no task needed one).
-    needs: [list, task]
+    needs: [list, task, harbor]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           LIST: ${{ needs.list.result }}
           TASKS: ${{ needs.task.result }}
+          HARBOR: ${{ needs.harbor.result }}
         run: |
-          echo "list: $LIST, tasks: $TASKS"
-          [ "$LIST" = success ] && { [ "$TASKS" = success ] || [ "$TASKS" = skipped ]; }
+          echo "list: $LIST, tasks: $TASKS, harbor: $HARBOR"
+          [ "$LIST" = success ] && [ "$HARBOR" = success ] && { [ "$TASKS" = success ] || [ "$TASKS" = skipped ]; }

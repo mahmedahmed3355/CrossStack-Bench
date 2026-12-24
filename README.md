@@ -91,14 +91,37 @@ Every task must pass, before it is merged:
   mention, a background process) earns credit;
 * each solution step makes its own milestone pass, and only that one.
 
-## Running it
+## Run your own agent or model
+
+The tasks are [Harbor](https://github.com/harbor-framework/harbor) tasks, checked in CI with Harbor's own
+parser, linter and harness (`scripts/harbor_check.py`), so there are three ways in.
+
+**A model behind an OpenAI-compatible API** (vLLM, a provider), with forge-rl's agent and every check
+(per-milestone scores, seen / unseen combinations, the clean room, honeypots):
 
 ```bash
-pip install terminal-forge-rl
+pip install "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
 forge validate --project .
-forge audit --project .
-forge eval --project . --split test --endpoint http://localhost:8000/v1 --endpoint-model <model>
+forge eval --project . --split test --endpoint http://localhost:8000/v1 --endpoint-model <model> \
+    -s reward.clean_room=check -s reward.honeypots=true
 ```
+
+**Your own agent loop, with forge-rl**: an `Agent` class with your prompt and tools
+([docs/agents.md](https://github.com/mahmedahmed3355/forge-rl/blob/main/docs/agents.md)), set with
+`-s agent.type=my_package.agent:MyAgent`. It can be evaluated and trained.
+
+**An existing agent through Harbor** (Claude Code, Codex, OpenHands, Terminus-2, ...), without forge-rl:
+
+```bash
+harbor run -p tasks/test/model-serving -a <agent> -m <model>
+```
+
+Harbor records one score per milestone (the `reward.json` of each trial). forge-rl's extra integrity checks
+(clean room, honeypots, process and file checks) are not part of a Harbor run.
+
+**Training**: `experiments/first-run.yaml` is the first experiment (outcome vs mean vs gated milestone reward,
+evaluated on the dev split and on 38 held-out tasks); `forge experiment run experiments/first-run.yaml` runs
+it and continues where it stopped.
 
 ## Contamination policy
 

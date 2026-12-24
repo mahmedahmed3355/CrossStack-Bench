@@ -123,6 +123,7 @@ reads those.
 python scripts/check_tasks.py --write     # static checks, refreshes splits.md and the README task list
 forge validate --project .                # reference scores 1, doing nothing scores 0, no warnings
 forge audit --project .                   # verdict robust
+python scripts/harbor_check.py tasks/<split>/<task> --run   # Harbor parses, lints and runs it the same way
 ```
 
 Also run the reference three times in a row and check that every milestone scores 1 each time (a flaky
