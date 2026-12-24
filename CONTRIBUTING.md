@@ -120,7 +120,7 @@ reads those.
 ## 8. Before opening a pull request
 
 ```bash
-python scripts/check_tasks.py --write     # static checks, refreshes splits.md
+python scripts/check_tasks.py --write     # static checks, refreshes splits.md and the README task list
 forge validate --project .                # reference scores 1, doing nothing scores 0, no warnings
 forge audit --project .                   # verdict robust
 ```

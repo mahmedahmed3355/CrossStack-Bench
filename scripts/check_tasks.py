@@ -2,7 +2,7 @@
 """Static checks for every task (no Docker), and the generated table in splits.md.
 
     python scripts/check_tasks.py            # check; exit 1 on any problem
-    python scripts/check_tasks.py --write    # also rewrite the generated part of splits.md
+    python scripts/check_tasks.py --write    # also rewrite the generated parts of splits.md and README.md
 
 What it checks, per task:
 * the files Harbor needs exist;
@@ -29,6 +29,7 @@ REQUIRED = ("task.toml", "instruction.md", "environment/Dockerfile", "tests/test
 STEP = re.compile(r"^(\d{2})-([a-z0-9_-]+)\.sh$")
 MILESTONE = re.compile(r"^[a-z][a-z0-9_]*$")
 BEGIN, END = "<!-- splits:start -->", "<!-- splits:end -->"
+TASKS_BEGIN, TASKS_END = "<!-- tasks:start -->", "<!-- tasks:end -->"
 
 
 def hidden_files(task: Path) -> list[Path]:
@@ -102,8 +103,10 @@ def check_task(task: Path, split: str) -> tuple[dict, list[str]]:
                 problems.append(f"solution/steps {named} must match forge_milestones {milestones} in order")
             elif numbers != list(range(1, len(numbers) + 1)):
                 problems.append("solution/steps must be numbered 01, 02, ... without gaps")
+    mutants_dir = task / "solution" / "mutants"
     info = {"id": task.name, "split": split, "tier": tier, "domains": tuple(sorted(domains)),
-            "milestones": milestones}
+            "milestones": milestones, "description": str(manifest.get("task", {}).get("description", "")),
+            "mutants": len(list(mutants_dir.glob("*.sh"))) if mutants_dir.is_dir() else 0}
     return info, problems
 
 
@@ -135,6 +138,37 @@ def splits_table(tasks: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def tasks_table(tasks: list[dict]) -> str:
+    """The task list of README.md: metadata only, nothing from the tests or the solutions."""
+    counts = {split: sum(1 for t in tasks if t["split"] == split) for split in SPLITS}
+    lines = [f"{len(tasks)} tasks ({counts['train']} train, {counts['test']} dev), "
+             f"{sum(len(t['milestones']) for t in tasks)} milestones, {sum(t['mutants'] for t in tasks)} mutants. "
+             "CI requires `forge audit` to call every task robust, which includes catching every mutant.",
+             "", "| Task | Split | Tier | Domains | Milestones | Mutants | What it is |",
+             "|---|---|---|---|---|---|---|"]
+    for t in sorted(tasks, key=lambda t: (SPLITS.index(t["split"]), t["tier"] or 0, t["id"])):
+        split = "dev" if t["split"] == "test" else t["split"]
+        what = t["description"].replace("|", "\\|").strip()
+        lines.append(f"| [`{t['id']}`](tasks/{t['split']}/{t['id']}) | {split} | {t['tier']} | "
+                     f"{', '.join(t['domains'])} | {', '.join(t['milestones'])} | {t['mutants']} | {what} |")
+    return "\n".join(lines)
+
+
+def refresh(path: Path, begin: str, end: str, body: str, write: bool) -> list[str]:
+    """Rewrite the part of `path` between the markers, or say that it is out of date."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if begin not in text or end not in text:
+        return [f"{path.name} must contain {begin} and {end}"]
+    head, rest = text.split(begin, 1)
+    _, tail = rest.split(end, 1)
+    fresh = f"{head}{begin}\n{body}\n{end}{tail}"
+    if write:
+        path.write_text(fresh, encoding="utf-8")
+    elif fresh != text:
+        return [f"{path.name} is out of date: run python scripts/check_tasks.py --write"]
+    return []
+
+
 def main(argv: list[str]) -> int:
     tasks, problems = [], []
     for split in SPLITS:
@@ -148,18 +182,9 @@ def main(argv: list[str]) -> int:
                 tasks.append(info)
     problems += split_problems(tasks)
 
-    splits_md = ROOT / "splits.md"
-    text = splits_md.read_text(encoding="utf-8") if splits_md.is_file() else ""
-    if BEGIN not in text or END not in text:
-        problems.append(f"splits.md must contain {BEGIN} and {END}")
-    else:
-        head, rest = text.split(BEGIN, 1)
-        _, tail = rest.split(END, 1)
-        fresh = f"{head}{BEGIN}\n{splits_table(tasks)}\n{END}{tail}"
-        if "--write" in argv:
-            splits_md.write_text(fresh, encoding="utf-8")
-        elif fresh != text:
-            problems.append("splits.md is out of date: run python scripts/check_tasks.py --write")
+    write = "--write" in argv
+    problems += refresh(ROOT / "splits.md", BEGIN, END, splits_table(tasks), write)
+    problems += refresh(ROOT / "README.md", TASKS_BEGIN, TASKS_END, tasks_table(tasks), write)
 
     for problem in problems:
         print(f"error: {problem}")
