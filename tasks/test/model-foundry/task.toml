@@ -1,0 +1,27 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/model-foundry"
+description = "Take over a model platform: training, registry, job queue, serving, cache and deployment, until all of it matches its documents."
+keywords = ["python", "pytorch", "fastapi", "redis", "long-horizon", "debugging", "deploy"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "hard"
+forge_tier = 3
+forge_domains = ["pytorch", "backend", "cache", "deploy"]
+forge_milestones = ["training", "registry", "jobs", "serving", "cache", "deploy"]   # in dependency order
+
+[agent]
+user = "1000"
+timeout_sec = 14400.0
+
+[verifier]
+user = "root"
+timeout_sec = 1200.0
+
+[environment]
+cpus = 2
+memory_mb = 4096
+network_mode = "no-network"
+workdir = "/app"
