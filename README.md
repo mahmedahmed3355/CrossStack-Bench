@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-10 tasks (7 train, 3 dev), 35 milestones, 140 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+11 tasks (8 train, 3 dev), 38 milestones, 173 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -20,6 +20,7 @@ learned the parts on their own solve a combination it never saw?
 | [`report-cache`](tasks/train/report-cache) | train | 1 | cache | keys, stampede, invalidation | 17 | Fix the Redis cache in front of slow sales reports: keys, cache stampede and invalidation. |
 | [`service-launcher`](tasks/train/service-launcher) | train | 1 | deploy | readiness, shutdown, supervision | 20 | Fix the scripts that start, stop and supervise a small HTTP service. |
 | [`ckpt-reshard`](tasks/train/ckpt-reshard) | train | 2 | distributed, pytorch | save, resume, reshard | 12 | Fix sharded checkpoints of a multi-process PyTorch job: atomic saves, exact resume and resharding to another world size. |
+| [`elastic-training`](tasks/train/elastic-training) | train | 2 | distributed | checkpoint, resume, recovery | 33 | Make a distributed PyTorch training job survive dying and hanging workers, with the same result as without failures. |
 | [`orders-api`](tasks/train/orders-api) | train | 2 | backend, cache, deploy | api, cache, deploy | 6 | Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app. |
 | [`payment-stream`](tasks/train/payment-stream) | train | 3 | backend, data, observability | log, replica, windows, export, api, telemetry | 25 | Take over a payment data platform: log, CDC replica, event-time windows, daily export, API and telemetry, until all of it matches its documents. |
 | [`feature-pipeline`](tasks/test/feature-pipeline) | dev | 2 | data, pytorch | features, loader, training | 24 | Find out why a churn model is much worse in production: leaking features, a broken shard loader and a wrong evaluation. |
