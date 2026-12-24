@@ -1,0 +1,30 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# The first experiment: does milestone credit (mean, gated) help a small model compose skills it learned
+# apart, compared with outcome-only reward? Run it with forge-rl (https://github.com/mahmedahmed3355/forge-rl):
+#
+#   forge experiment plan experiments/first-run.yaml     # the runs and their settings
+#   forge experiment check experiments/first-run.yaml    # Docker, GPUs, disk, tasks, held-out project
+#   forge experiment run experiments/first-run.yaml      # again after a stop: it continues
+#
+# The held-out project is the 38 tasks of ai-code-evaluation-benchmarks, never trained on. Prepare it once,
+# next to this repository:
+#
+#   git clone https://github.com/mahmedahmed3355/ai-code-evaluation-benchmarks ../ai-code-evaluation-benchmarks
+#   forge init held-out/ai-code-eval
+#   forge tasks pull ../ai-code-evaluation-benchmarks --path tasks --split test --project held-out/ai-code-eval
+#   forge validate --project held-out/ai-code-eval
+name: first-run
+project: ..
+set:
+  model.name: Qwen/Qwen3-4B            # pick the size your GPU fits; every arm uses the same one
+  reward.clean_room: check             # flag scores that depend on anything outside the deliverables
+  reward.honeypots: true               # flag agents that open the decoy answers
+  # warmup.data: data/sft.jsonl        # a warm-up from imported trajectories (forge import --against tasks ...)
+arms:
+  outcome: {reward.milestones: all}    # 1 only when every milestone passes
+  mean: {reward.milestones: mean}      # the share of milestones passed
+  gated: {reward.milestones: gated}    # milestones count in order, up to the first failure
+seeds: [1]
+held_out:
+  ai-code-eval: ../held-out/ai-code-eval
+preflight: {min_gpus: 1, min_disk_gb: 150}
