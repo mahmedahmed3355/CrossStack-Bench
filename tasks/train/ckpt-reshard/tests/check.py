@@ -172,12 +172,15 @@ def agent_popen(command, **options):
 
 
 # One rank of a snippet: argv = rank, world, init file, then the request as JSON on stdin.
-# The snippet sets `result`; rank 0 prints it as JSON.
+# The snippet sets `result`; rank 0 prints it as JSON on a copy of stdout. Everything else that
+# writes to stdout, Python or C++ (some gloo versions print "[Gloo] Rank 0 is connected ..."), goes
+# to stderr instead.
 RANK_RUNNER = """
-import datetime, json, sys
+import datetime, json, os, sys
 rank, world, init_file = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 request = json.loads(sys.stdin.read())
-replies = sys.stdout
+replies = os.fdopen(os.dup(1), "w")
+os.dup2(2, 1)
 sys.stdout = sys.stderr
 import torch
 import torch.distributed as dist
@@ -189,6 +192,18 @@ space = {"args": request["args"], "rank": rank, "world": world}
 exec(request["code"], space)
 if rank == 0:
     replies.write(json.dumps(space.get("result")))
+    replies.flush()
+if world:
+    # Leave together: a rank that exits while another is still finishing its last collective
+    # makes that one fail with "connection closed by peer".
+    import pathlib, time
+    here = pathlib.Path(init_file).parent
+    (here / f"done-{rank}").touch()
+    deadline = time.monotonic() + 30
+    while len(list(here.glob("done-*"))) < world and time.monotonic() < deadline:
+        time.sleep(0.01)
+    # Without this, some torch versions abort at exit ("terminate called without an active exception").
+    dist.destroy_process_group()
 """
 
 
@@ -232,7 +247,9 @@ def run_ranks(code, args, world, timeout=90, watch=None):
 
 def result_of(codes, outputs):
     if any(codes):
-        raise AssertionError("a rank failed:\n" + "\n".join(err[-2000:] for _, err in outputs if err))
+        errors = ["\n".join(line for line in err.splitlines() if not line.startswith("[Gloo]"))[-2000:]
+                  for _, err in outputs]
+        raise AssertionError(f"a rank failed (exit codes {codes}):\n" + "\n".join(e for e in errors if e))
     return json.loads(outputs[0][0])
 
 
