@@ -350,10 +350,22 @@ result = [raises(lambda: Histogram("h1", "x", (1, 1))), raises(lambda: Histogram
 
 # --- milestone 3: threads ----------------------------------------------------------------
 
-# A tiny switch interval makes the interpreter change threads every few bytecodes, so races show.
+# A tiny switch interval makes the interpreter change threads every few bytecodes. On top of that,
+# YIELD makes a random 5% of the calls made inside the library pause for a moment while the other
+# threads run, so an unguarded read-then-write with any call in between loses updates on every
+# Python version and machine, not only by chance.
 SWITCH = 1e-6
+YIELD = """
+import os, random, threading, time
+import metrics as _metrics
+_LIBRARY = os.path.dirname(os.path.abspath(_metrics.__file__))
+def _give_way(frame, event, arg):
+    if event in ("call", "c_call") and frame.f_code.co_filename.startswith(_LIBRARY) and random.random() < 0.05:
+        time.sleep(0.00002)
+threading.setprofile(_give_way)
+"""
 
-COUNTS_SNIPPET = """
+COUNTS_SNIPPET = YIELD + """
 import threading
 from metrics import Counter, Gauge
 threads, per_thread = args
@@ -375,7 +387,7 @@ result = {"total": total.collect()[0][2], "level": level.collect()[0][2],
           "by_key": sorted((labels["key"], value) for _, labels, value in by_key.collect())}
 """
 
-CHILDREN_SNIPPET = """
+CHILDREN_SNIPPET = YIELD + """
 import threading
 from metrics import Counter
 threads, rounds, keys = args
@@ -394,7 +406,7 @@ samples = metric.collect()
 result = {"children": len(samples), "values": sorted(set(value for _, _, value in samples))}
 """
 
-SCRAPE_SNIPPET = """
+SCRAPE_SNIPPET = YIELD + """
 import threading, time
 from metrics import Counter, Histogram, Registry
 seconds, writers = args
@@ -415,6 +427,11 @@ def scrape():
     while not stop.is_set():
         try:
             registry.expose()
+        except Exception as exc:
+            errors.append(repr(exc))
+def snapshot():
+    while not stop.is_set():
+        try:
             samples = {name: value for name, labels, value in latency.collect()
                        if not (name.endswith("_bucket") and float(labels["le"]) != 2.0)}
             # every observation is 1.0: the sum, the count and the bucket of 2 must agree
@@ -424,7 +441,8 @@ def scrape():
         except Exception as exc:
             errors.append(repr(exc))
 threads = [threading.Thread(target=make) for _ in range(writers)] + \\
-    [threading.Thread(target=observe) for _ in range(writers)] + [threading.Thread(target=scrape) for _ in range(2)]
+    [threading.Thread(target=observe) for _ in range(writers)] + \\
+    [threading.Thread(target=scrape), threading.Thread(target=snapshot), threading.Thread(target=snapshot)]
 for t in threads: t.start()
 time.sleep(seconds)
 stop.set()
@@ -438,7 +456,7 @@ class ThreadTests(unittest.TestCase):
         kill_agent_processes()
 
     def test_no_lost_updates(self):
-        threads, per_thread = RNG.randint(4, 8), RNG.randint(4000, 6000)
+        threads, per_thread = RNG.randint(4, 8), RNG.randint(1500, 2500)
         result = run(COUNTS_SNIPPET, [threads, per_thread], switch=SWITCH)
         n = threads * per_thread
         self.assertEqual(result["total"], float(n), "a counter lost increments")
