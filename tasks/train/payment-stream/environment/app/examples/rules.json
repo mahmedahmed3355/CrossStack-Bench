@@ -1,0 +1,5 @@
+[
+  {"name": "HighLag", "metric": "replica_lag", "kind": "value", "window": 60, "op": ">", "threshold": 500, "for": 30},
+  {"name": "ManyErrors", "metric": "http_requests_total", "labels": {"status": "500"}, "kind": "rate", "window": 120, "op": ">=", "threshold": 0.1, "keep_firing_for": 60},
+  {"name": "NoData", "metric": "replica_lag", "kind": "absent", "window": 45}
+]
