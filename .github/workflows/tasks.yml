@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 3 * * 1"      # every task once a week, in case forge or a base image changed
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,21 +23,73 @@ jobs:
           python-version: "3.12"
       - run: python scripts/check_tasks.py
 
-  forge:
-    # Builds every task and checks it with forge: the reference scores 1, doing nothing scores 0,
-    # no warnings, and no shortcut earns credit.
+  list:
+    # Which tasks to build: on a pull request the ones it changes (all of them when it changes this
+    # workflow or the scripts), on main, every week and by hand all of them.
     needs: static
     runs-on: ubuntu-latest
+    outputs:
+      tasks: ${{ steps.pick.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          everything = sorted(f"{p.parent.name}/{p.name}" for p in Path("tasks").glob("*/*")
+                              if (p / "task.toml").is_file() and "@" not in p.name)
+          if os.environ["EVENT"] == "pull_request":
+              changed = subprocess.run(["git", "diff", "--name-only", f"origin/{os.environ['BASE']}...HEAD"],
+                                       capture_output=True, text=True, check=True).stdout.split()
+              if any(c.startswith((".github/workflows/tasks.yml", "scripts/")) for c in changed):
+                  picked = everything
+              else:
+                  touched = {"/".join(c.split("/")[1:3]) for c in changed if c.startswith("tasks/") and c.count("/") >= 3}
+                  picked = [t for t in everything if t in touched]
+          else:
+              picked = everything
+          print("tasks:", picked)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"tasks={json.dumps(picked)}\n")
+          PY
+
+  task:
+    # One job per task: the reference scores 1, doing nothing scores 0, no warnings, no shortcut earns
+    # credit, and every mutant is caught.
+    needs: list
+    if: needs.list.outputs.tasks != '[]'
+    runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        task: ${{ fromJSON(needs.list.outputs.tasks) }}
+    name: forge (${{ matrix.task }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - name: Install forge
         run: pip install "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
+      - name: Which task
+        id: which
+        env:
+          TASK: ${{ matrix.task }}
+        run: |
+          echo "split=${TASK%%/*}" >> "$GITHUB_OUTPUT"
+          echo "name=${TASK#*/}" >> "$GITHUB_OUTPUT"
       - name: forge validate
-        run: forge validate --project .
+        run: forge validate --project . --split ${{ steps.which.outputs.split }} -t ${{ steps.which.outputs.name }}
       - name: No validation warnings
         run: |
           python - <<'PY'
@@ -46,8 +101,8 @@ jobs:
           sys.exit(1 if warned else 0)
           PY
       - name: forge audit
-        run: forge audit --project .
-      - name: Every task is robust
+        run: forge audit --project . --split ${{ steps.which.outputs.split }} -t ${{ steps.which.outputs.name }}
+      - name: Robust
         run: |
           python - <<'PY'
           import json, sys
@@ -57,3 +112,16 @@ jobs:
               print(f"{split}/{task}: {verdict}")
           sys.exit(1 if bad else 0)
           PY
+
+  forge:
+    # The check branch protection requires: every task job passed (or no task needed one).
+    needs: [list, task]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          LIST: ${{ needs.list.result }}
+          TASKS: ${{ needs.task.result }}
+        run: |
+          echo "list: $LIST, tasks: $TASKS"
+          [ "$LIST" = success ] && { [ "$TASKS" = success ] || [ "$TASKS" = skipped ]; }
