@@ -5,9 +5,25 @@ system (GPU code, training, backend services, caches, containers, Kubernetes), w
 milestone and a train/test split built to measure **compositional generalization**: can an agent that
 learned the parts on their own solve a combination it never saw?
 
-> **Status: early (v0.1, in progress).** The first pilot task is being written. There are no model
-> results yet; this README describes the design, and every number it will report will come from
-> runs anyone can reproduce.
+> **Status: early (v0.1, in progress).** Tasks are being added (the list below). There are no model
+> results yet; every number this README will report will come from runs anyone can reproduce.
+
+## Tasks
+
+<!-- tasks:start -->
+4 tasks (3 train, 1 dev), 11 milestones, 34 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+
+| Task | Split | Tier | Domains | Milestones | Mutants | What it is |
+|---|---|---|---|---|---|---|
+| [`grad-accum`](tasks/train/grad-accum) | train | 1 | pytorch | accumulation, schedule | 4 | Fix gradient accumulation and the learning rate schedule in a small PyTorch training loop. |
+| [`report-cache`](tasks/train/report-cache) | train | 1 | cache | keys, stampede, invalidation | 17 | Fix the Redis cache in front of slow sales reports: keys, cache stampede and invalidation. |
+| [`orders-api`](tasks/train/orders-api) | train | 2 | backend, cache, deploy | api, cache, deploy | 6 | Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app. |
+| [`model-serving`](tasks/test/model-serving) | dev | 2 | backend, pytorch | inference, batching, api | 7 | Fix wrong predictions, broken batching and a fragile API in a FastAPI service around a PyTorch model. |
+<!-- tasks:end -->
+
+`dev` tasks live in `tasks/test` and are public, for checking a run while developing it; the reported
+test set is private (see [The split](#the-split)). The list is generated from each `task.toml` by
+`scripts/check_tasks.py --write`, and CI fails when it is out of date.
 
 ## Why another benchmark
 
