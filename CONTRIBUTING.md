@@ -22,7 +22,8 @@ structure, not its content.
 ├── tests/                # test.sh, the reference, hidden cases
 └── solution/
     ├── solve.sh          # runs every step in order
-    └── steps/            # training tasks only: 01-<milestone>.sh, 02-<milestone>.sh, ...
+    ├── steps/            # training tasks only: 01-<milestone>.sh, 02-<milestone>.sh, ...
+    └── mutants/          # wrong solutions and exploits the tests must catch (section 6)
 ```
 
 In `task.toml`, `[task]` has `name = "crossstack/<folder name>"`, and `[metadata]` needs:
@@ -80,6 +81,29 @@ starts at milestone N is built by running steps `01..N-1`. Both properties are c
 | Changing Python or the test tools | Agent is not root; forge's integrity check |
 | A background process that writes the reward | Kill every uid-1000 process before grading; write the reward with `os.replace` |
 | Running agent code inside the test process | Run it as uid 1000 in a child process |
+| Two answers that only agree with each other (a batch equal to the single result, both made up) | Also compare with a reference computed in the tests |
+
+### Mutants
+
+Write the likely wrong solutions and every trick you find as scripts in `solution/mutants/`. `forge audit`
+runs each one like the reference (as uid 1000, with `/solution` available) and the task is weak if one does
+better than its header allows ([forge-rl docs/mutants.md](https://github.com/mahmedahmed3355/forge-rl/blob/main/docs/mutants.md)):
+
+```bash
+#!/bin/bash
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# forge-mutant: must-fail cache
+# An update leaves the old totals in Redis.
+set -e
+for step in /solution/steps/*.sh; do bash "$step"; done
+cat >> /app/orders/cache.py <<'PY'
+def forget(order_id): return None
+PY
+```
+
+Aim for at least one mutant per milestone: the reference with one thing broken, `must-fail` that one
+milestone. It shows the milestone's tests catch the mistake *and* that the other milestones still pass
+without it. When a review or a training run finds a new trick, add it as a mutant before fixing the tests.
 
 ## 7. The canary
 
