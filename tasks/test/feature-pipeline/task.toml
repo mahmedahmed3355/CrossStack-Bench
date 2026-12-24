@@ -1,0 +1,28 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/feature-pipeline"
+description = "Find out why a churn model is much worse in production: leaking features, a broken shard loader and a wrong evaluation."
+keywords = ["python", "pytorch", "numpy", "data", "leakage", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "medium"
+forge_tier = 2
+forge_domains = ["pytorch", "data"]
+forge_milestones = ["features", "loader", "training"]   # in dependency order
+forge_seed_command = "python3 /opt/make_events.py"
+
+[agent]
+user = "1000"
+timeout_sec = 3600.0
+
+[verifier]
+user = "root"
+timeout_sec = 600.0
+
+[environment]
+cpus = 2
+memory_mb = 4096
+network_mode = "no-network"
+workdir = "/app"
