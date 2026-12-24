@@ -1,0 +1,73 @@
+{"time": 1200, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1200, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1215, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1215, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1230, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1230, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1245, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1245, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1260, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1260, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1275, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1275, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1290, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1290, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1305, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1305, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1320, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1320, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 4}
+{"time": 1335, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1335, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 8}
+{"time": 1350, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1350, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 12}
+{"time": 1365, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1365, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 16}
+{"time": 1380, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1380, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 20}
+{"time": 1395, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 900}
+{"time": 1395, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 24}
+{"time": 1410, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1410, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 28}
+{"time": 1425, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1425, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1440, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1440, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1455, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1455, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1470, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1470, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1485, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1485, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1500, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1515, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1530, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1545, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1560, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1575, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1590, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1605, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1605, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1620, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1620, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1635, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1635, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 32}
+{"time": 1650, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1650, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1665, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1665, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1680, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1680, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1695, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1695, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1710, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1710, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1725, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1725, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1740, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1740, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1755, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1755, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1770, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1770, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
+{"time": 1785, "metric": "replica_lag", "labels": {"partition": "2"}, "value": 20}
+{"time": 1785, "metric": "http_requests_total", "labels": {"route": "/payments", "status": "500"}, "value": 0}
