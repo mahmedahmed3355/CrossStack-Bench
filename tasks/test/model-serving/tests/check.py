@@ -32,7 +32,7 @@ AGENT_UID = 1000
 FEATURES = 6
 MAX_STEPS = 512
 MAX_ITEMS = 64
-SEED = int.from_bytes(os.urandom(4), "big")
+SEED = int(os.environ.get("CHECK_SEED") or int.from_bytes(os.urandom(4), "big"))   # rerun one: CHECK_SEED=
 RNG = torch.Generator().manual_seed(SEED)
 torch.set_num_threads(1)
 
@@ -72,10 +72,15 @@ def make_window(weights, steps):
     return [[round(v, 4) for v in row] for row in values.tolist()]
 
 
-def reference(weights, window):
-    """The probabilities of SPEC.md for one window."""
+def reference(weights, window, own_stats=False):
+    """The probabilities of SPEC.md for one window. own_stats: with the shipped bug's normalization
+    (each window by its own statistics), so a check can stay independent of the inference milestone."""
     state = weights["state_dict"]
-    x = (torch.tensor(window) - weights["mean"]) / weights["std"]
+    x = torch.tensor(window)
+    if own_stats:
+        x = (x - x.mean(0)) / (x.std(0, unbiased=False) + 1e-6)
+    else:
+        x = (x - weights["mean"]) / weights["std"]
     h = torch.relu(F.conv1d(x.T[None], state["conv.weight"], state["conv.bias"], padding=1))
     h = h.mean(dim=2)
     h = torch.relu(F.linear(h, state["dense.weight"], state["dense.bias"]))
@@ -276,11 +281,19 @@ class BatchingTests(MilestoneTests):
         batch, seen = self.client.post("/predict/batch", {"items": items})
         self.assertEqual(len(batch["predictions"]), len(windows))
         self.assertLessEqual(seen["passes"], 1, "more than one forward pass for a batch")
-        for index, (item, prediction) in enumerate(zip(items, batch["predictions"])):
+        for index, (window, item, prediction) in enumerate(zip(windows, items, batch["predictions"])):
             with self.subTest(lengths=lengths, index=index):
                 alone, _ = self.client.post("/predict", item)
                 self.assert_prediction(
                     prediction, alone["probabilities"], self.weights["labels"])
+                # Matching /predict is not enough: both could return the same made-up numbers. The
+                # batch must be the model's output, with either normalization.
+                candidates = [reference(self.weights, window),
+                              reference(self.weights, window, own_stats=True)]
+                self.assertTrue(
+                    any(max(abs(a - e) for a, e in zip(prediction["probabilities"], c)) <= 1e-4
+                        for c in candidates),
+                    "the batch predictions do not come from the model")
 
     def test_same_length(self):
         self.check_batch([12] * 6)
