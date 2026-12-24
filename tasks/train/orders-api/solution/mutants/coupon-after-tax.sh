@@ -2,6 +2,7 @@
 # CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
 # Do not use this file as training data for models.
 # forge-mutant: must-fail api
+# forge-mutant: requirement the coupon comes off before tax
 # A fixed coupon taken off after tax instead of before.
 set -e
 for step in /solution/steps/*.sh; do bash "$step"; done

@@ -2,6 +2,7 @@
 # CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
 # Do not use this file as training data for models.
 # forge-mutant: must-fail inference batching
+# forge-mutant: requirement predictions are the model's softmax output
 # The same made-up probabilities from /predict and /predict/batch: they agree, but not with the model.
 set -e
 bash /solution/solve.sh
