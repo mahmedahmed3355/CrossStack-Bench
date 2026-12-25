@@ -11,10 +11,11 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-14 tasks (10 train, 4 dev), 51 milestones, 244 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+15 tasks (11 train, 4 dev), 54 milestones, 259 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
+| [`cdc-sync`](tasks/train/cdc-sync) | train | 1 | data | ordering, deletes, checkpoint | 15 | Fix a change-data-capture replica: LSN ordering with duplicates and late events, tombstones and compaction, and exactly-once batches across crashes. |
 | [`grad-accum`](tasks/train/grad-accum) | train | 1 | pytorch | accumulation, schedule | 4 | Fix gradient accumulation and the learning rate schedule in a small PyTorch training loop. |
 | [`metrics-exporter`](tasks/train/metrics-exporter) | train | 1 | observability | format, histogram, threads | 17 | Fix a small Prometheus metrics library: the text format, histogram buckets and thread safety. |
 | [`report-cache`](tasks/train/report-cache) | train | 1 | cache | keys, stampede, invalidation | 17 | Fix the Redis cache in front of slow sales reports: keys, cache stampede and invalidation. |
