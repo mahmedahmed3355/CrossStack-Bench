@@ -198,8 +198,10 @@ class RoutingTests(Checks):
                  "/api/users/7": "users", "/api/usersX": "api", "/api/user": "user", "/api/user/1": "user",
                  "/api/v2/a/b": "v2", "/api/v22": "api", "/static/api": "root"}
         code = "from gateway import proxy\nroutes, paths = args\nresult = [(proxy.match(routes, p) or {}).get('name') for p in paths]"
-        got = run(code, [routes, list(cases)])
-        self.assertEqual(dict(zip(cases, got)), cases)
+        # A random order, and the shortest prefixes first: the longest match must win in any order.
+        for order in (routes, sorted(routes, key=lambda r: len(r["prefix"]))):
+            got = run(code, [order, list(cases)])
+            self.assertEqual(dict(zip(cases, got)), cases)
         got = run("from gateway import proxy\nresult = proxy.match(args, '/other')", [{"name": "a", "prefix": "/a"}])
         self.assertIsNone(got, "a path that no prefix matches has no route")
 

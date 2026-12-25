@@ -1,0 +1,27 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/job-queue"
+description = "Take over a durable job queue: a crash-safe store, claim/lease delivery, idempotent enqueue, a status cache, worker shutdown and an HTTP API, until all of it matches its documents."
+keywords = ["python", "sqlite", "fastapi", "queue", "durability", "idempotency", "graceful-shutdown", "long-horizon", "debugging"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "hard"
+forge_tier = 3
+forge_domains = ["data", "backend", "cache", "deploy"]
+forge_milestones = ["store", "queue", "dedup", "cache", "lifecycle", "api"]   # in dependency order
+
+[agent]
+user = "1000"
+timeout_sec = 14400.0
+
+[verifier]
+user = "root"
+timeout_sec = 1200.0
+
+[environment]
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"
+workdir = "/app"
