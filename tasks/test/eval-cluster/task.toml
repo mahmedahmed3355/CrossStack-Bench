@@ -1,0 +1,27 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/eval-cluster"
+description = "Take over a distributed evaluation job: strict input parsing, global deduplication, exact metrics over all ranks, Prometheus telemetry and failures that never produce a partial report."
+keywords = ["python", "pytorch", "distributed", "gloo", "data-quality", "deduplication", "metrics", "prometheus", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "hard"
+forge_tier = 3
+forge_domains = ["data", "distributed", "observability"]
+forge_milestones = ["ingest", "dedup", "reduce", "telemetry", "job"]   # in dependency order
+
+[agent]
+user = "1000"
+timeout_sec = 5400.0
+
+[verifier]
+user = "root"
+timeout_sec = 900.0
+
+[environment]
+cpus = 2
+memory_mb = 4096
+network_mode = "no-network"
+workdir = "/app"
