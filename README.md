@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-16 tasks (11 train, 5 dev), 61 milestones, 314 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+17 tasks (11 train, 6 dev), 65 milestones, 335 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -28,6 +28,7 @@ learned the parts on their own solve a combination it never saw?
 | [`payment-stream`](tasks/train/payment-stream) | train | 3 | backend, data, observability | log, replica, windows, export, api, telemetry | 25 | Take over a payment data platform: log, CDC replica, event-time windows, daily export, API and telemetry, until all of it matches its documents. |
 | [`feature-pipeline`](tasks/test/feature-pipeline) | dev | 2 | data, pytorch | features, loader, training | 24 | Find out why a churn model is much worse in production: leaking features, a broken shard loader and a wrong evaluation. |
 | [`model-serving`](tasks/test/model-serving) | dev | 2 | backend, pytorch | inference, batching, api | 7 | Fix wrong predictions, broken batching and a fragile API in a FastAPI service around a PyTorch model. |
+| [`order-views`](tasks/test/order-views) | dev | 2 | cache, data, observability | aggregate, cache, tokens, service | 21 | Fix a live materialized view with a read cache: out-of-order changes, invalidation races, read-your-writes tokens and metrics. |
 | [`eval-cluster`](tasks/test/eval-cluster) | dev | 3 | data, distributed, observability | ingest, dedup, reduce, telemetry, job | 23 | Take over a distributed evaluation job: strict input parsing, global deduplication, exact metrics over all ranks, Prometheus telemetry and failures that never produce a partial report. |
 | [`model-foundry`](tasks/test/model-foundry) | dev | 3 | backend, cache, deploy, pytorch | training, registry, jobs, serving, cache, deploy | 8 | Take over a model platform: training, registry, job queue, serving, cache and deployment, until all of it matches its documents. |
 | [`train-operator`](tasks/test/train-operator) | dev | 3 | distributed, kubernetes | api, gang, status, recovery, elastic, watch, worker | 55 | Make a Kubernetes operator for distributed PyTorch training survive lost machines, scaling and its own restarts, against a real API server. |
