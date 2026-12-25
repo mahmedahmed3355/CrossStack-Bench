@@ -1,0 +1,4 @@
+{"queue": "emails", "payload": "{\"to\": \"a@example.com\", \"template\": \"welcome\"}"}
+{"queue": "emails", "payload": "{\"to\": \"b@example.com\", \"template\": \"welcome\"}", "key": "welcome:b@example.com"}
+{"queue": "thumbnails", "payload": "{\"image\": \"img-4823.png\", \"size\": 256}", "delay_ms": 5000}
+{"queue": "emails", "payload": "{\"to\": \"b@example.com\", \"template\": \"welcome\"}", "key": "welcome:b@example.com"}
