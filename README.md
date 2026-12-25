@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-15 tasks (11 train, 4 dev), 54 milestones, 259 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+16 tasks (12 train, 4 dev), 57 milestones, 290 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -23,6 +23,7 @@ learned the parts on their own solve a combination it never saw?
 | [`webapp-rollout`](tasks/train/webapp-rollout) | train | 1 | kubernetes | replicas, rollout, status | 18 | Fix a small Kubernetes controller that keeps the pods of a web app running and rolls out new versions. |
 | [`ckpt-reshard`](tasks/train/ckpt-reshard) | train | 2 | distributed, pytorch | save, resume, reshard | 12 | Fix sharded checkpoints of a multi-process PyTorch job: atomic saves, exact resume and resharding to another world size. |
 | [`elastic-training`](tasks/train/elastic-training) | train | 2 | distributed | checkpoint, resume, recovery | 33 | Make a distributed PyTorch training job survive dying and hanging workers, with the same result as without failures. |
+| [`idempotent-api`](tasks/train/idempotent-api) | train | 2 | backend | idempotency, pagination, conditional | 31 | Make a FastAPI payments service safe for retries, paging and concurrent edits, also with several server processes. |
 | [`orders-api`](tasks/train/orders-api) | train | 2 | backend, cache, deploy | api, cache, deploy | 6 | Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app. |
 | [`edge-gateway`](tasks/train/edge-gateway) | train | 3 | backend, cache, observability | routing, caching, coalescing, ratelimit, telemetry | 30 | Take over an HTTP gateway: routing and forwarding headers, an HTTP cache with Vary and revalidation, request coalescing, per-client rate limits and Prometheus metrics, all thread-safe. |
 | [`payment-stream`](tasks/train/payment-stream) | train | 3 | backend, data, observability | log, replica, windows, export, api, telemetry | 25 | Take over a payment data platform: log, CDC replica, event-time windows, daily export, API and telemetry, until all of it matches its documents. |
