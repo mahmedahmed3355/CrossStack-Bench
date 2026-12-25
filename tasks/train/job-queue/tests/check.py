@@ -298,6 +298,19 @@ class StoreTests(MilestoneTests):
         self.assertFalse(report["ok"])
 
 
+# Run inside an agent process by the race tests: half of the calls the package's code makes (its own
+# functions and C functions such as sqlite3's execute) sleep 2 ms first, so two processes that do not
+# lock interleave between their read and their write every time.
+SLOW = """
+import os, random, runpy, sys, time
+package = os.path.join(os.getcwd(), "taskq") + os.sep
+rng = random.Random()
+def slow(frame, event, arg):
+    if event in ("call", "c_call") and frame.f_code.co_filename.startswith(package) and rng.random() < 0.5:
+        time.sleep(0.002)
+"""
+
+
 # --- milestone: queue --------------------------------------------------------------------
 
 
@@ -314,16 +327,10 @@ class QueueTests(MilestoneTests):
 
     # Every claimer imports the package first and waits at a gate, so all of them claim at the same moment
     # instead of one after another (Python's start-up time would keep them apart); inside taskq some calls
-    # sleep a little, so a claim that does not hold the store's lock overlaps with another one every time.
-    CLAIM_AT_THE_GATE = """
-import os, random, runpy, sys, time
+    # sleep a little (SLOW), so a claim that does not hold the store's lock overlaps with another one.
+    CLAIM_AT_THE_GATE = SLOW + """
 import taskq.queue
-gate, package = sys.argv[1], os.path.join(os.getcwd(), "taskq") + os.sep
-rng = random.Random()
-def slow(frame, event, arg):
-    if event == "call" and frame.f_code.co_filename.startswith(package) and rng.random() < 0.3:
-        time.sleep(0.002)
-while not os.path.exists(gate):
+while not os.path.exists(sys.argv[1]):
     time.sleep(0.001)
 sys.argv = ["taskq.queue", "claim", "--queue", "q"]
 sys.setprofile(slow)
@@ -414,11 +421,17 @@ class DedupTests(MilestoneTests):
         # Start every process first so they all reach the key reservation at once, then release
         # their stdin together: a non-atomic check-and-insert then makes more than one job.
         keys = [f"RACE{g}" for g in range(4)]
+        enqueue = SLOW + """
+import taskq.queue
+sys.argv = ["taskq.queue", "enqueue"]
+sys.setprofile(slow)
+runpy.run_module("taskq.queue", run_name="__main__", alter_sys=True)
+"""
         groups = {key: [subprocess.Popen(
-            ["python3", "-m", "taskq.queue", "enqueue"],
+            ["python3", "-c", enqueue],
             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True,
             **self._agent_kwargs()) for _ in range(12)] for key in keys}
-        time.sleep(0.4)  # let them all finish importing and block on stdin
+        time.sleep(1.5)  # let them all finish importing and block on stdin
         for key, procs in groups.items():
             line = json.dumps({"queue": "q", "payload": "x", "key": key}) + "\n"
             for process in procs:
