@@ -9,3 +9,6 @@ held-out/
 experiments/*/
 runs/
 smoke/
+gpu-smoke/
+gpu-smoke.tar.gz
+.venv-forge/
