@@ -205,6 +205,19 @@ class FormatTests(unittest.TestCase):
             families, plan = self.random_families()
             self.assertEqual(run(PAGE_SNIPPET, plan), ref_page(families))
 
+    def test_infinite_values(self):
+        """+Inf and -Inf are spelled out on every page, not only when a random page happens to hold one."""
+        name, other = unique_names(2)
+        help_ = help_text()
+        plan = [(name, help_, "gauge", ["zone"], [(["up"], "set", math.inf), (["down"], "set", -math.inf)]),
+                (other, help_, "gauge", [], [([], "set", -math.inf)])]
+        families = [(name, help_, "gauge", [(name, [("zone", "up")], math.inf), (name, [("zone", "down")], -math.inf)]),
+                    (other, help_, "gauge", [(other, [], -math.inf)])]
+        page = run(PAGE_SNIPPET, plan)
+        self.assertEqual(page, ref_page(families))
+        self.assertIn(" +Inf\n", page)
+        self.assertIn(" -Inf\n", page)
+
     def test_empty_registry(self):
         self.assertEqual(run("from metrics import Registry\nresult = Registry().expose()"), "")
 

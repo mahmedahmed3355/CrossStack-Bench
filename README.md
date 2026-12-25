@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-17 tasks (12 train, 5 dev), 61 milestones, 311 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+18 tasks (13 train, 5 dev), 67 milestones, 330 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ learned the parts on their own solve a combination it never saw?
 | [`idempotent-api`](tasks/train/idempotent-api) | train | 2 | backend | idempotency, pagination, conditional | 31 | Make a FastAPI payments service safe for retries, paging and concurrent edits, also with several server processes. |
 | [`orders-api`](tasks/train/orders-api) | train | 2 | backend, cache, deploy | api, cache, deploy | 6 | Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app. |
 | [`edge-gateway`](tasks/train/edge-gateway) | train | 3 | backend, cache, observability | routing, caching, coalescing, ratelimit, telemetry | 30 | Take over an HTTP gateway: routing and forwarding headers, an HTTP cache with Vary and revalidation, request coalescing, per-client rate limits and Prometheus metrics, all thread-safe. |
+| [`job-queue`](tasks/train/job-queue) | train | 3 | backend, cache, data, deploy | store, queue, dedup, cache, lifecycle, api | 19 | Take over a durable job queue: a crash-safe store, claim/lease delivery, idempotent enqueue, a status cache, worker shutdown and an HTTP API, until all of it matches its documents. |
 | [`payment-stream`](tasks/train/payment-stream) | train | 3 | backend, data, observability | log, replica, windows, export, api, telemetry | 25 | Take over a payment data platform: log, CDC replica, event-time windows, daily export, API and telemetry, until all of it matches its documents. |
 | [`feature-pipeline`](tasks/test/feature-pipeline) | dev | 2 | data, pytorch | features, loader, training | 24 | Find out why a churn model is much worse in production: leaking features, a broken shard loader and a wrong evaluation. |
 | [`model-serving`](tasks/test/model-serving) | dev | 2 | backend, pytorch | inference, batching, api | 7 | Fix wrong predictions, broken batching and a fragile API in a FastAPI service around a PyTorch model. |
