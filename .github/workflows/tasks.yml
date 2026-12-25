@@ -77,7 +77,9 @@ jobs:
     needs: list
     if: needs.list.outputs.tasks != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Long Tier 3 tasks audit dozens of mutants that each start a whole system (train-operator: about
+    # 3 hours). 330 minutes stays under GitHub's 6-hour limit for a job on a hosted runner.
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 6
