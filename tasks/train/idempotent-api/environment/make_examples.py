@@ -6,6 +6,9 @@ import random
 
 rng = random.Random(os.environ.get("FORGE_SEED", "0"))
 target = "/app/examples/payments.jsonl"
+# git keeps no empty folders, so the folder is made here.
+os.makedirs(os.path.dirname(target), exist_ok=True)
+os.chown(os.path.dirname(target), 1000, 1000)
 with open(target, "w") as f:
     for number in range(rng.randint(45, 70)):
         payment = {
