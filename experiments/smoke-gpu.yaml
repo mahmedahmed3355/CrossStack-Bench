@@ -1,0 +1,28 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# The first hour on a GPU machine: the GPU path that the CPU smoke run cannot reach (vLLM colocated with
+# training, the 4B model, real context lengths), on a few real tasks, before the full first-run.
+# scripts/gpu-smoke.sh runs it (it copies the tasks into smoke/ first). Five steps per arm is enough to
+# see the memory, the step time and a non-zero gradient; the numbers are not a result.
+name: smoke-gpu
+project: ../smoke
+set:
+  model.name: Qwen/Qwen3-4B
+  agent.max_turns: 12
+  eval.attempts: 1
+  eval.k: [1]
+  eval.backend: vllm
+  calibration.enabled: false
+  warmup.enabled: false
+  train.max_steps: 5
+  train.num_generations: 4
+  train.prompts_per_step: 2
+  train.max_completion_length: 8192
+  train.use_vllm: true
+  train.save_steps: 5
+  reward.clean_room: check
+  reward.honeypots: true
+arms:
+  outcome: {reward.milestones: all}
+  gated: {reward.milestones: gated}
+seeds: [1]
+preflight: {min_gpus: 1, min_disk_gb: 100}
