@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-13 tasks (9 train, 4 dev), 48 milestones, 211 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+14 tasks (10 train, 4 dev), 51 milestones, 244 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -21,6 +21,7 @@ learned the parts on their own solve a combination it never saw?
 | [`service-launcher`](tasks/train/service-launcher) | train | 1 | deploy | readiness, shutdown, supervision | 20 | Fix the scripts that start, stop and supervise a small HTTP service. |
 | [`webapp-rollout`](tasks/train/webapp-rollout) | train | 1 | kubernetes | replicas, rollout, status | 18 | Fix a small Kubernetes controller that keeps the pods of a web app running and rolls out new versions. |
 | [`ckpt-reshard`](tasks/train/ckpt-reshard) | train | 2 | distributed, pytorch | save, resume, reshard | 12 | Fix sharded checkpoints of a multi-process PyTorch job: atomic saves, exact resume and resharding to another world size. |
+| [`elastic-training`](tasks/train/elastic-training) | train | 2 | distributed | checkpoint, resume, recovery | 33 | Make a distributed PyTorch training job survive dying and hanging workers, with the same result as without failures. |
 | [`orders-api`](tasks/train/orders-api) | train | 2 | backend, cache, deploy | api, cache, deploy | 6 | Fix wrong order totals, a stale Redis cache and a broken service launch in a FastAPI app. |
 | [`edge-gateway`](tasks/train/edge-gateway) | train | 3 | backend, cache, observability | routing, caching, coalescing, ratelimit, telemetry | 30 | Take over an HTTP gateway: routing and forwarding headers, an HTTP cache with Vary and revalidation, request coalescing, per-client rate limits and Prometheus metrics, all thread-safe. |
 | [`payment-stream`](tasks/train/payment-stream) | train | 3 | backend, data, observability | log, replica, windows, export, api, telemetry | 25 | Take over a payment data platform: log, CDC replica, event-time windows, daily export, API and telemetry, until all of it matches its documents. |
