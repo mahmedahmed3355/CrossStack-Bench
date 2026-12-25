@@ -1,0 +1,96 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: trainingjobs.ml.crossstack.dev
+spec:
+  group: ml.crossstack.dev
+  scope: Namespaced
+  names:
+    kind: TrainingJob
+    listKind: TrainingJobList
+    plural: trainingjobs
+    singular: trainingjob
+    shortNames: [tj]
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+        scale:
+          specReplicasPath: .spec.workers
+          statusReplicasPath: .status.workers
+      additionalPrinterColumns:
+        - {name: Phase, type: string, jsonPath: .status.phase}
+        - {name: Workers, type: integer, jsonPath: .spec.workers}
+        - {name: Ready, type: integer, jsonPath: .status.readyWorkers}
+        - {name: Restarts, type: integer, jsonPath: .status.restarts}
+        - {name: Age, type: date, jsonPath: .metadata.creationTimestamp}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          x-kubernetes-validations:
+            - rule: self.metadata.name.matches('^[a-z]([-a-z0-9]{0,38}[a-z0-9])?$')
+              message: the name is part of host names, so it needs at most 40 characters of a-z, 0-9 and -, and starts with a letter
+          properties:
+            apiVersion: {type: string}
+            kind: {type: string}
+            metadata: {type: object}
+            spec:
+              type: object
+              required: [workers, image, command]
+              x-kubernetes-validations:
+                - rule: "!has(self.minWorkers) || self.minWorkers <= self.workers"
+                  message: minWorkers cannot be higher than workers
+              properties:
+                workers: {type: integer, minimum: 1, maximum: 64}
+                minWorkers: {type: integer, minimum: 1}
+                image: {type: string, minLength: 1}
+                command:
+                  type: array
+                  minItems: 1
+                  items: {type: string}
+                env:
+                  type: array
+                  items:
+                    type: object
+                    required: [name, value]
+                    properties:
+                      name: {type: string, minLength: 1}
+                      value: {type: string}
+                port: {type: integer, minimum: 1024, maximum: 65535, default: 29500}
+                gpusPerWorker: {type: integer, minimum: 0, default: 0}
+                checkpointClaim: {type: string, minLength: 1}
+                backoffLimit: {type: integer, minimum: 0, default: 3}
+                scheduleTimeoutSeconds: {type: integer, minimum: 1, default: 60}
+                gracePeriodSeconds: {type: integer, minimum: 0, default: 30}
+                suspend: {type: boolean, default: false}
+            status:
+              type: object
+              properties:
+                observedGeneration: {type: integer}
+                phase:
+                  type: string
+                  enum: [Pending, Running, Restarting, Suspended, Succeeded, Failed]
+                round: {type: integer}
+                workers: {type: integer}
+                targetWorkers: {type: integer}
+                podsCreated: {type: boolean}
+                restarts: {type: integer}
+                readyWorkers: {type: integer}
+                startTime: {type: string, format: date-time}
+                completionTime: {type: string, format: date-time}
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, status, lastTransitionTime]
+                    properties:
+                      type: {type: string}
+                      status: {type: string, enum: ["True", "False", Unknown]}
+                      reason: {type: string}
+                      message: {type: string}
+                      lastTransitionTime: {type: string, format: date-time}

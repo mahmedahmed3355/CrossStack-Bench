@@ -1,0 +1,13 @@
+apiVersion: ml.crossstack.dev/v1
+kind: TrainingJob
+metadata:
+  name: demo
+  namespace: default
+spec:
+  workers: 3
+  minWorkers: 2
+  image: trainer:latest
+  command: [python, -m, trainer.worker, --data, data, --checkpoints, /checkpoints, --epochs, "30"]
+  checkpointClaim: demo
+  scheduleTimeoutSeconds: 10
+  gracePeriodSeconds: 15

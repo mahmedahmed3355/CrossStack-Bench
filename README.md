@@ -11,7 +11,7 @@ learned the parts on their own solve a combination it never saw?
 ## Tasks
 
 <!-- tasks:start -->
-14 tasks (10 train, 4 dev), 51 milestones, 244 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
+15 tasks (10 train, 5 dev), 58 milestones, 299 mutants. CI requires `forge audit` to call every task robust, which includes catching every mutant.
 
 | Task | Split | Tier | Domains | Milestones | Mutants | What it is |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,7 @@ learned the parts on their own solve a combination it never saw?
 | [`model-serving`](tasks/test/model-serving) | dev | 2 | backend, pytorch | inference, batching, api | 7 | Fix wrong predictions, broken batching and a fragile API in a FastAPI service around a PyTorch model. |
 | [`eval-cluster`](tasks/test/eval-cluster) | dev | 3 | data, distributed, observability | ingest, dedup, reduce, telemetry, job | 23 | Take over a distributed evaluation job: strict input parsing, global deduplication, exact metrics over all ranks, Prometheus telemetry and failures that never produce a partial report. |
 | [`model-foundry`](tasks/test/model-foundry) | dev | 3 | backend, cache, deploy, pytorch | training, registry, jobs, serving, cache, deploy | 8 | Take over a model platform: training, registry, job queue, serving, cache and deployment, until all of it matches its documents. |
+| [`train-operator`](tasks/test/train-operator) | dev | 3 | distributed, kubernetes | api, gang, status, recovery, elastic, watch, worker | 55 | Make a Kubernetes operator for distributed PyTorch training survive lost machines, scaling and its own restarts, against a real API server. |
 <!-- tasks:end -->
 
 `dev` tasks live in `tasks/test` and are public, for checking a run while developing it; the reported
