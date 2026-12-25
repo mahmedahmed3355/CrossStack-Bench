@@ -12,6 +12,7 @@ forge_tier = 3
 forge_domains = ["kubernetes", "distributed"]
 forge_milestones = ["api", "gang", "status", "recovery", "elastic", "watch", "worker"]   # in dependency order
 forge_seed_command = "python3 /opt/make_data.py"
+forge_readonly = ["cluster/**", "docs/**", "data/**", "controller/kube.py", "trainer/model.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"
