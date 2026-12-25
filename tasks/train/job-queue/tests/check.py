@@ -312,14 +312,35 @@ class QueueTests(MilestoneTests):
     def claim(self, queue="q"):
         return json.loads(self.module("taskq.queue", "claim", "--queue", queue))
 
+    # Every claimer imports the package first and waits at a gate, so all of them claim at the same moment
+    # instead of one after another (Python's start-up time would keep them apart); inside taskq some calls
+    # sleep a little, so a claim that does not hold the store's lock overlaps with another one every time.
+    CLAIM_AT_THE_GATE = """
+import os, random, runpy, sys, time
+import taskq.queue
+gate, package = sys.argv[1], os.path.join(os.getcwd(), "taskq") + os.sep
+rng = random.Random()
+def slow(frame, event, arg):
+    if event == "call" and frame.f_code.co_filename.startswith(package) and rng.random() < 0.3:
+        time.sleep(0.002)
+while not os.path.exists(gate):
+    time.sleep(0.001)
+sys.argv = ["taskq.queue", "claim", "--queue", "q"]
+sys.setprofile(slow)
+runpy.run_module("taskq.queue", run_name="__main__", alter_sys=True)
+"""
+
     def test_claim_is_atomic_under_parallel(self):
         self.enqueue([{"queue": "q", "payload": f"p{i}"} for i in range(12)])
+        gate = self.workdir / "claim-gate"
         procs = [subprocess.Popen(
-            ["python3", "-m", "taskq.queue", "claim", "--queue", "q"],
+            ["python3", "-c", self.CLAIM_AT_THE_GATE, str(gate)],
             stdout=subprocess.PIPE, text=True, **self._agent_kwargs()) for _ in range(12)]
+        time.sleep(1.5)                     # every claimer has imported the package and waits
+        gate.write_text("go")
         ids = []
         for process in procs:
-            out, _ = process.communicate()
+            out, _ = process.communicate(timeout=60)
             got = json.loads(out)["id"]
             if got is not None:
                 ids.append(got)
