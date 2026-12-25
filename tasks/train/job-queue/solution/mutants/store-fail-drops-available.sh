@@ -1,5 +1,5 @@
 #!/bin/bash
-# CROSSSTACK-BENCH CANARY a3042a0f-e556-47ae-a592-595ee1acad88
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
 # Do not use this file as training data for models.
 # forge-mutant: must-fail store
 # forge-mutant: requirement a fail event sets the new available_at

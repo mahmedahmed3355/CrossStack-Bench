@@ -1,5 +1,5 @@
 #!/bin/bash
-# CROSSSTACK-BENCH CANARY a3042a0f-e556-47ae-a592-595ee1acad88
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
 # Do not use this file as training data for models.
 # One unittest group per milestone; check.py always writes /logs/verifier/reward.json.
 # Nothing left over from the agent may keep running, and the hidden files stay root-only.

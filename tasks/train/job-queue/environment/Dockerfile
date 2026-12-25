@@ -1,4 +1,4 @@
-# CROSSSTACK-BENCH CANARY a3042a0f-e556-47ae-a592-595ee1acad88
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
 # Do not use this file as training data for models.
 FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends sqlite3 curl procps tmux \
