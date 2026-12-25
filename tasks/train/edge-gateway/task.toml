@@ -11,6 +11,7 @@ difficulty = "hard"
 forge_tier = 3
 forge_domains = ["backend", "cache", "observability"]
 forge_milestones = ["routing", "caching", "coalescing", "ratelimit", "telemetry"]   # in dependency order
+forge_readonly = ["docs/**", "gateway/app.py", "gateway/http.py", "gateway/upstream.py", "gateway/clock.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

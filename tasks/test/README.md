@@ -8,5 +8,4 @@ set, which is held in a separate private repository with the same layout.
 A task here combines its domains in a way no training task does, and has no `solution/steps/`. See
 [`splits.md`](../../splits.md) and [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
-No dev tasks yet: the first ones come with the next training tasks, so that each of their domains
-already appears in training.
+The tasks here are listed with their domains and milestones in [`splits.md`](../../splits.md).

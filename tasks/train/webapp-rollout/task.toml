@@ -12,6 +12,7 @@ forge_tier = 1
 forge_domains = ["kubernetes"]
 forge_milestones = ["replicas", "rollout", "status"]   # in dependency order
 forge_seed_command = "python3 /opt/make_example.py"
+forge_readonly = ["docs/**", "deploy/**", "cluster/**", "examples/**", "controller/__init__.py", "controller/kube.py", "controller/main.py", "controller/reconcile.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"
