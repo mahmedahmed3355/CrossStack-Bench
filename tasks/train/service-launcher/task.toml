@@ -12,6 +12,7 @@ forge_tier = 1
 forge_domains = ["deploy"]
 forge_milestones = ["readiness", "shutdown", "supervision"]   # in dependency order
 forge_seed_command = "python3 /opt/make_env.py"
+forge_readonly = ["docs/**", "deploy/launcher.env", "service/server.py", "service/worker.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

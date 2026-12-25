@@ -11,6 +11,7 @@ difficulty = "medium"
 forge_tier = 2
 forge_domains = ["distributed", "pytorch"]
 forge_milestones = ["save", "resume", "reshard"]   # in dependency order
+forge_readonly = ["docs/**", "shardtrain/config.py", "shardtrain/model.py", "shardtrain/data.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

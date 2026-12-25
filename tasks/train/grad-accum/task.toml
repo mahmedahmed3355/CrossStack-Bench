@@ -11,6 +11,7 @@ difficulty = "easy"
 forge_tier = 1
 forge_domains = ["pytorch"]
 forge_milestones = ["accumulation", "schedule"]   # in dependency order
+forge_readonly = ["docs/**", "configs/**", "data/train.csv", "trainer/__init__.py", "trainer/__main__.py", "trainer/config.py", "trainer/data.py", "trainer/model.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"
