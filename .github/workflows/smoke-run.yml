@@ -1,0 +1,69 @@
+name: Smoke run (CPU)
+
+# The whole forge pipeline on real tasks, without a GPU: a tiny model, a few tasks, two reward arms.
+# Start it from the Actions tab ("Run workflow"). It checks that the pipeline runs end to end before
+# money is spent on a GPU; the numbers it produces mean nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      train_tasks:
+        description: Training tasks (folders in tasks/train, separated by spaces)
+        default: metrics-exporter cdc-sync
+      test_tasks:
+        description: Test tasks (folders in tasks/test, separated by spaces)
+        default: eval-cluster
+      model:
+        description: Model (a small one; the CPU is slow)
+        default: Qwen/Qwen3-0.6B
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Install forge with the training stack (CPU)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "terminal-forge-rl[train] @ git+https://github.com/mahmedahmed3355/forge-rl"
+      - name: A small project with the chosen tasks
+        env:
+          TRAIN: ${{ inputs.train_tasks }}
+          TEST: ${{ inputs.test_tasks }}
+        run: |
+          mkdir -p smoke/tasks/train smoke/tasks/test
+          for t in $TRAIN; do cp -r "tasks/train/$t" smoke/tasks/train/; done
+          for t in $TEST; do cp -r "tasks/test/$t" smoke/tasks/test/; done
+          ls smoke/tasks/*
+      - name: Doctor
+        run: forge doctor || true
+      - name: Plan
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          sed -i "s#model.name: .*#model.name: $MODEL#" experiments/smoke-cpu.yaml
+          forge experiment plan experiments/smoke-cpu.yaml
+      - name: Run (validate, baseline, GRPO for each arm, evaluation, reports)
+        run: forge experiment run experiments/smoke-cpu.yaml --no-gpu
+      - name: Summary
+        if: always()
+        run: |
+          cat experiments/smoke-cpu/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "no summary" >> "$GITHUB_STEP_SUMMARY"
+          forge experiment status experiments/smoke-cpu.yaml || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-run
+          path: |
+            experiments/smoke-cpu/
+            smoke/runs/*/report*
+            smoke/runs/*/*.json
+            smoke/runs/*/*.md
+            smoke/.forge/validation.json
+          if-no-files-found: warn

@@ -1,0 +1,153 @@
+name: Leaderboard (MCP agent)
+
+# Claude Code on CrossStack tasks through forge serve-mcp: every command runs in the task's container and
+# forge grades the attempt (hidden tests, clean room, honeypots, read-only files). Claude Code gets no
+# built-in tool (no Bash, no Read): it cannot see this checkout, where the tests and solutions are.
+# Needs the repository secret ANTHROPIC_API_KEY. Start it from the Actions tab; try one task first to
+# see what a task costs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      split:
+        description: test (the leaderboard) or train (a check of the training tasks)
+        default: test
+      tasks:
+        description: Task folders separated by spaces (empty = every task of the split)
+        default: ""
+      model:
+        description: Claude model (alias such as sonnet or opus, or a full model name)
+        default: sonnet
+      max_budget_usd:
+        description: Spending cap per task, in US dollars (Claude Code's estimate)
+        default: "5"
+      max_turns:
+        description: Agent turns per task
+        default: "150"
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      tasks: ${{ steps.list.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the key and list the tasks
+        id: list
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SPLIT: ${{ inputs.split }}
+          TASKS: ${{ inputs.tasks }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add the repository secret ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          case "$SPLIT" in test|train) ;; *) echo "::error::split is test or train"; exit 1;; esac
+          if [ -z "$TASKS" ]; then TASKS=$(ls "tasks/$SPLIT"); fi
+          for t in $TASKS; do [ -f "tasks/$SPLIT/$t/task.toml" ] || { echo "::error::no task tasks/$SPLIT/$t"; exit 1; }; done
+          echo "tasks=$(printf '%s\n' $TASKS | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        task: ${{ fromJSON(needs.list.outputs.tasks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Install forge and Claude Code
+        run: |
+          pip install "terminal-forge-rl @ git+https://github.com/mahmedahmed3355/forge-rl"
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+      - name: Build the task's image
+        env:
+          SPLIT: ${{ inputs.split }}
+          TASK: ${{ matrix.task }}
+        run: |
+          python - <<'PY'
+          import os
+          from forge_rl.env.docker import ImageCache
+          from forge_rl.tasks.loader import load_task
+          task = load_task(f"tasks/{os.environ['SPLIT']}/{os.environ['TASK']}", os.environ["SPLIT"])
+          print(ImageCache().ensure(task))
+          PY
+      - name: Claude Code solves it through forge serve-mcp
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SPLIT: ${{ inputs.split }}
+          TASK: ${{ matrix.task }}
+          MODEL: ${{ inputs.model }}
+          BUDGET: ${{ inputs.max_budget_usd }}
+          TURNS: ${{ inputs.max_turns }}
+          MCP_TIMEOUT: "120000"
+          MCP_TOOL_TIMEOUT: "1800000"
+        run: |
+          mkdir -p results /tmp/agent-work
+          python - <<'PY'
+          import json, os
+          ws = os.environ["GITHUB_WORKSPACE"]
+          name = "claude-code-" + os.environ["MODEL"].replace("/", "-")
+          server = {"command": "forge", "args": [
+              "serve-mcp", "-p", ws, "--split", os.environ["SPLIT"], "--task", os.environ["TASK"],
+              "--name", name, "--max-sessions", "1", "--max-calls", os.environ["TURNS"],
+              "--record", f"{ws}/results/{os.environ['TASK']}.jsonl"]}
+          json.dump({"mcpServers": {"crossstack": server}}, open("/tmp/agent-work/mcp.json", "w"))
+          PY
+          cd /tmp/agent-work
+          PROMPT="Use the crossstack MCP tools. Call start_task with task_id \"$TASK\", read the instruction it returns, \
+          and complete the task using only run_command, read_file and write_file with that session id. \
+          Check your own work inside the container. When you are done, call submit with the session id."
+          set +e
+          claude -p "$PROMPT" --mcp-config /tmp/agent-work/mcp.json --strict-mcp-config --tools "" \
+            --allowedTools "mcp__crossstack" --permission-mode dontAsk --model "$MODEL" \
+            --max-turns "$TURNS" --max-budget-usd "$BUDGET" --output-format json \
+            > "$GITHUB_WORKSPACE/results/$TASK.claude.json"
+          echo "claude exited with $?"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); print({k: d.get(k) for k in ('subtype','num_turns','total_cost_usd','is_error')})" \
+            "$GITHUB_WORKSPACE/results/$TASK.claude.json" || true
+          exit 0
+      - name: This task's result
+        if: always()
+        run: python tools/leaderboard.py results | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: attempt-${{ matrix.task }}
+          path: results/
+          if-no-files-found: warn
+
+  leaderboard:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: attempt-*
+          path: results
+          merge-multiple: true
+      - name: The table
+        run: python tools/leaderboard.py results --out leaderboard.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leaderboard
+          path: |
+            leaderboard.md
+            results/
