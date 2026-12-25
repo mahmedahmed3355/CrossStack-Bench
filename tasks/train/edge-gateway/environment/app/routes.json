@@ -1,0 +1,6 @@
+[
+  {"name": "users", "prefix": "/api/users", "upstream": "http://127.0.0.1:9001", "strip_prefix": true, "timeout": 2,
+   "rate_limit": {"capacity": 20, "refill_per_second": 5}},
+  {"name": "api", "prefix": "/api", "upstream": "http://127.0.0.1:9002", "strip_prefix": false, "timeout": 5},
+  {"name": "static", "prefix": "/", "upstream": "http://127.0.0.1:9003", "timeout": 1}
+]

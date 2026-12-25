@@ -1,0 +1,28 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/elastic-training"
+description = "Make a distributed PyTorch training job survive dying and hanging workers, with the same result as without failures."
+keywords = ["python", "pytorch", "ddp", "checkpoint", "fault-tolerance", "processes", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "medium"
+forge_tier = 2
+forge_domains = ["distributed"]
+forge_milestones = ["checkpoint", "resume", "recovery"]   # in dependency order
+forge_seed_command = "python3 /opt/make_data.py"
+
+[agent]
+user = "1000"
+timeout_sec = 3600.0
+
+[verifier]
+user = "root"
+timeout_sec = 600.0
+
+[environment]
+cpus = 2
+memory_mb = 4096
+network_mode = "no-network"
+workdir = "/app"

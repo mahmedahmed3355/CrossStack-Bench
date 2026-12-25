@@ -1,0 +1,62 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: webapps.web.crossstack.dev
+spec:
+  group: web.crossstack.dev
+  scope: Namespaced
+  names: {kind: WebApp, listKind: WebAppList, plural: webapps, singular: webapp}
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+        scale: {specReplicasPath: .spec.replicas, statusReplicasPath: .status.replicas}
+      additionalPrinterColumns:
+        - {name: Replicas, type: integer, jsonPath: .spec.replicas}
+        - {name: Updated, type: integer, jsonPath: .status.updatedReplicas}
+        - {name: Ready, type: integer, jsonPath: .status.readyReplicas}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [replicas, image]
+              x-kubernetes-validations:
+                - rule: self.maxSurge + self.maxUnavailable > 0
+                  message: maxSurge and maxUnavailable cannot both be 0
+              properties:
+                replicas: {type: integer, minimum: 0, maximum: 50}
+                image: {type: string, minLength: 1}
+                env:
+                  type: array
+                  default: []
+                  items:
+                    type: object
+                    required: [name, value]
+                    properties:
+                      name: {type: string, minLength: 1}
+                      value: {type: string}
+                maxSurge: {type: integer, minimum: 0, default: 1}
+                maxUnavailable: {type: integer, minimum: 0, default: 0}
+            status:
+              type: object
+              properties:
+                observedGeneration: {type: integer}
+                replicas: {type: integer}
+                updatedReplicas: {type: integer}
+                readyReplicas: {type: integer}
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, status, lastTransitionTime]
+                    properties:
+                      type: {type: string}
+                      status: {type: string, enum: ["True", "False"]}
+                      lastTransitionTime: {type: string, format: date-time}
