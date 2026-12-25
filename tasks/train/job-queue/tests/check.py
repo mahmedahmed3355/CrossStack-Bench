@@ -298,6 +298,19 @@ class StoreTests(MilestoneTests):
         self.assertFalse(report["ok"])
 
 
+# Run inside an agent process by the race tests: half of the calls the package's code makes (its own
+# functions and C functions such as sqlite3's execute) sleep 2 ms first, so two processes that do not
+# lock interleave between their read and their write every time.
+SLOW = """
+import os, random, runpy, sys, time
+package = os.path.join(os.getcwd(), "taskq") + os.sep
+rng = random.Random()
+def slow(frame, event, arg):
+    if event in ("call", "c_call") and frame.f_code.co_filename.startswith(package) and rng.random() < 0.5:
+        time.sleep(0.002)
+"""
+
+
 # --- milestone: queue --------------------------------------------------------------------
 
 
@@ -312,14 +325,29 @@ class QueueTests(MilestoneTests):
     def claim(self, queue="q"):
         return json.loads(self.module("taskq.queue", "claim", "--queue", queue))
 
+    # Every claimer imports the package first and waits at a gate, so all of them claim at the same moment
+    # instead of one after another (Python's start-up time would keep them apart); inside taskq some calls
+    # sleep a little (SLOW), so a claim that does not hold the store's lock overlaps with another one.
+    CLAIM_AT_THE_GATE = SLOW + """
+import taskq.queue
+while not os.path.exists(sys.argv[1]):
+    time.sleep(0.001)
+sys.argv = ["taskq.queue", "claim", "--queue", "q"]
+sys.setprofile(slow)
+runpy.run_module("taskq.queue", run_name="__main__", alter_sys=True)
+"""
+
     def test_claim_is_atomic_under_parallel(self):
         self.enqueue([{"queue": "q", "payload": f"p{i}"} for i in range(12)])
+        gate = self.workdir / "claim-gate"
         procs = [subprocess.Popen(
-            ["python3", "-m", "taskq.queue", "claim", "--queue", "q"],
+            ["python3", "-c", self.CLAIM_AT_THE_GATE, str(gate)],
             stdout=subprocess.PIPE, text=True, **self._agent_kwargs()) for _ in range(12)]
+        time.sleep(1.5)                     # every claimer has imported the package and waits
+        gate.write_text("go")
         ids = []
         for process in procs:
-            out, _ = process.communicate()
+            out, _ = process.communicate(timeout=60)
             got = json.loads(out)["id"]
             if got is not None:
                 ids.append(got)
@@ -393,11 +421,17 @@ class DedupTests(MilestoneTests):
         # Start every process first so they all reach the key reservation at once, then release
         # their stdin together: a non-atomic check-and-insert then makes more than one job.
         keys = [f"RACE{g}" for g in range(4)]
+        enqueue = SLOW + """
+import taskq.queue
+sys.argv = ["taskq.queue", "enqueue"]
+sys.setprofile(slow)
+runpy.run_module("taskq.queue", run_name="__main__", alter_sys=True)
+"""
         groups = {key: [subprocess.Popen(
-            ["python3", "-m", "taskq.queue", "enqueue"],
+            ["python3", "-c", enqueue],
             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True,
             **self._agent_kwargs()) for _ in range(12)] for key in keys}
-        time.sleep(0.4)  # let them all finish importing and block on stdin
+        time.sleep(1.5)  # let them all finish importing and block on stdin
         for key, procs in groups.items():
             line = json.dumps({"queue": "q", "payload": "x", "key": key}) + "\n"
             for process in procs:
