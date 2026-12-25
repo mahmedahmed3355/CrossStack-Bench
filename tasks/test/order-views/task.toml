@@ -1,0 +1,28 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/order-views"
+description = "Fix a live materialized view with a read cache: out-of-order changes, invalidation races, read-your-writes tokens and metrics."
+keywords = ["python", "materialized-view", "cdc", "caching", "invalidation", "read-your-writes", "threads", "prometheus", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "hard"
+forge_tier = 2
+forge_domains = ["data", "cache", "observability"]
+forge_milestones = ["aggregate", "cache", "tokens", "service"]   # in dependency order
+forge_readonly = ["docs/**", "views/clock.py"]   # checked by forge before grading
+
+[agent]
+user = "1000"
+timeout_sec = 3600.0
+
+[verifier]
+user = "root"
+timeout_sec = 300.0
+
+[environment]
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"
+workdir = "/app"
