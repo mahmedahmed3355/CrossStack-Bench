@@ -11,6 +11,7 @@ difficulty = "medium"
 forge_tier = 2
 forge_domains = ["pytorch", "backend"]
 forge_milestones = ["inference", "batching", "api"]   # in dependency order
+forge_readonly = ["docs/SPEC.md", "model/classifier.pt"]   # checked by forge before grading
 
 [agent]
 user = "1000"

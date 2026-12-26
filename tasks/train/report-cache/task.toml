@@ -12,6 +12,7 @@ forge_tier = 1
 forge_domains = ["cache"]
 forge_milestones = ["keys", "stampede", "invalidation"]   # in dependency order
 forge_seed_command = "python3 /opt/make_data.py"
+forge_readonly = ["docs/**", "data/*.csv", "reports/compute.py", "reports/config.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

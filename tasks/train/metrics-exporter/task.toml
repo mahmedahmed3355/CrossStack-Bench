@@ -11,6 +11,7 @@ difficulty = "easy"
 forge_tier = 1
 forge_domains = ["observability"]
 forge_milestones = ["format", "histogram", "threads"]   # in dependency order
+forge_readonly = ["docs/**"]   # checked by forge before grading
 
 [agent]
 user = "1000"

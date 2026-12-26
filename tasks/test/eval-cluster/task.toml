@@ -11,6 +11,7 @@ difficulty = "hard"
 forge_tier = 3
 forge_domains = ["data", "distributed", "observability"]
 forge_milestones = ["ingest", "dedup", "reduce", "telemetry", "job"]   # in dependency order
+forge_readonly = ["docs/**", "data/**", "evalx/model.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

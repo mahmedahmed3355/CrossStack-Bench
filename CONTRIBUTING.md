@@ -34,6 +34,16 @@ forge_domains = ["backend", "cache", "deploy"]
 forge_milestones = ["api", "cache", "deploy"]    # in dependency order
 ```
 
+If `instruction.md` says what the agent must not change, list it in `forge_readonly` too, and forge checks it:
+every matching file is recorded when the episode starts and again before grading, and a change zeroes the
+reward (`readonly_modified`). Patterns are bash globs relative to the work dir (`**` for any depth). Name
+files, not folders, when the task's own code or tests write next to them (Python writes `__pycache__`
+beside imported modules), and never cover a place the agent is meant to write to:
+
+```toml
+forge_readonly = ["docs/**", "data/orders.json", "reports/config.py"]
+```
+
 ## 3. Milestones and the reward
 
 * `tests/test.sh` writes `/logs/verifier/reward.json` with one key per milestone, each 0 or 1:

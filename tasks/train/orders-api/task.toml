@@ -11,6 +11,7 @@ difficulty = "medium"
 forge_tier = 2
 forge_domains = ["backend", "cache", "deploy"]
 forge_milestones = ["api", "cache", "deploy"]   # order = dependency order
+forge_readonly = ["docs/SPEC.md", "data/orders.json"]   # checked by forge before grading
 
 [agent]
 user = "1000"

@@ -11,6 +11,7 @@ difficulty = "hard"
 forge_tier = 3
 forge_domains = ["data", "backend", "observability"]
 forge_milestones = ["log", "replica", "windows", "export", "api", "telemetry"]   # in dependency order
+forge_readonly = ["docs/**", "examples/**"]   # checked by forge before grading
 
 [agent]
 user = "1000"

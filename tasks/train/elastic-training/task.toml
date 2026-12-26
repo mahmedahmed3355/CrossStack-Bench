@@ -12,6 +12,7 @@ forge_tier = 2
 forge_domains = ["distributed"]
 forge_milestones = ["checkpoint", "resume", "recovery"]   # in dependency order
 forge_seed_command = "python3 /opt/make_data.py"
+forge_readonly = ["docs/**", "data/**", "elastic/model.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

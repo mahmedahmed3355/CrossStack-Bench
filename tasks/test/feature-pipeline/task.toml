@@ -12,6 +12,7 @@ forge_tier = 2
 forge_domains = ["pytorch", "data"]
 forge_milestones = ["features", "loader", "training"]   # in dependency order
 forge_seed_command = "python3 /opt/make_events.py"
+forge_readonly = ["docs/**", "data/**", "churn/__init__.py", "churn/model.py", "churn/table.py"]   # checked by forge before grading
 
 [agent]
 user = "1000"

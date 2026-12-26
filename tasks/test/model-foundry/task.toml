@@ -11,6 +11,7 @@ difficulty = "hard"
 forge_tier = 3
 forge_domains = ["pytorch", "backend", "cache", "deploy"]
 forge_milestones = ["training", "registry", "jobs", "serving", "cache", "deploy"]   # in dependency order
+forge_readonly = ["docs/**", "configs/**", "data/churn.csv"]   # checked by forge before grading
 
 [agent]
 user = "1000"
