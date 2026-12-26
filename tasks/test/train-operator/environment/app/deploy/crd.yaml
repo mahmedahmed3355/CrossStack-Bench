@@ -1,0 +1,76 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: trainingjobs.ml.crossstack.dev
+spec:
+  group: ml.crossstack.dev
+  scope: Namespaced
+  names:
+    kind: TrainingJob
+    listKind: TrainingJobList
+    plural: trainingjobs
+    singular: trainingjob
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - {name: Phase, type: string, jsonPath: .status.phase}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            apiVersion: {type: string}
+            kind: {type: string}
+            metadata: {type: object}
+            spec:
+              type: object
+              required: [workers]
+              properties:
+                workers: {type: integer}
+                minWorkers: {type: integer}
+                image: {type: string}
+                command:
+                  type: array
+                  items: {type: string}
+                env:
+                  type: array
+                  items:
+                    type: object
+                    required: [name, value]
+                    properties:
+                      name: {type: string, minLength: 1}
+                      value: {type: string}
+                port: {type: integer, default: 29500}
+                gpusPerWorker: {type: integer, minimum: 0, default: 0}
+                checkpointClaim: {type: string, minLength: 1}
+                backoffLimit: {type: integer, default: 3}
+                scheduleTimeoutSeconds: {type: integer, minimum: 1, default: 60}
+                gracePeriodSeconds: {type: integer, default: 30}
+                suspend: {type: boolean, default: false}
+            status:
+              type: object
+              properties:
+                observedGeneration: {type: integer}
+                phase:
+                  type: string
+                  enum: [Pending, Running, Succeeded, Failed]
+                round: {type: integer}
+                workers: {type: integer}
+                restarts: {type: integer}
+                readyWorkers: {type: integer}
+                startTime: {type: string, format: date-time}
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, status, lastTransitionTime]
+                    properties:
+                      type: {type: string}
+                      status: {type: string, enum: ["True", "False", Unknown]}
+                      reason: {type: string}
+                      message: {type: string}
+                      lastTransitionTime: {type: string, format: date-time}
