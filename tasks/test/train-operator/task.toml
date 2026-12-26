@@ -1,0 +1,29 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/train-operator"
+description = "Make a Kubernetes operator for distributed PyTorch training survive lost machines, scaling and its own restarts, against a real API server."
+keywords = ["python", "kubernetes", "operator", "crd", "pytorch", "ddp", "fault-tolerance", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "hard"
+forge_tier = 3
+forge_domains = ["kubernetes", "distributed"]
+forge_milestones = ["api", "gang", "status", "recovery", "elastic", "watch", "worker"]   # in dependency order
+forge_seed_command = "python3 /opt/make_data.py"
+forge_readonly = ["cluster/**", "docs/**", "data/**", "controller/kube.py", "trainer/model.py"]   # checked by forge before grading
+
+[agent]
+user = "1000"
+timeout_sec = 10800.0
+
+[verifier]
+user = "root"
+timeout_sec = 900.0
+
+[environment]
+cpus = 2
+memory_mb = 4096
+network_mode = "no-network"
+workdir = "/app"

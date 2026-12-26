@@ -1,0 +1,71 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: train-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: train-operator
+  namespace: train-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: train-operator
+rules:
+  - apiGroups: [ml.crossstack.dev]
+    resources: [trainingjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [ml.crossstack.dev]
+    resources: [trainingjobs/status]
+    verbs: [get, update, patch]
+  # Kubernetes only lets us set blockOwnerDeletion if we may change the finalizers of the owner.
+  - apiGroups: [ml.crossstack.dev]
+    resources: [trainingjobs/finalizers]
+    verbs: [update]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, create, delete]
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: train-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: train-operator
+subjects:
+  - kind: ServiceAccount
+    name: train-operator
+    namespace: train-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: train-operator-lease
+  namespace: train-system
+rules:
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [get, create, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: train-operator-lease
+  namespace: train-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: train-operator-lease
+subjects:
+  - kind: ServiceAccount
+    name: train-operator
+    namespace: train-system
