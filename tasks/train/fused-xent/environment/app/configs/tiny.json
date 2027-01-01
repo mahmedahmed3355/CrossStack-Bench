@@ -1,0 +1,1 @@
+{"seed": 0, "data_seed": 1, "vocab": 5003, "dim": 64, "batch": 16, "seq_len": 48, "pad_id": 0, "lr": 0.5, "steps": 30, "logits_dtype": "float32"}

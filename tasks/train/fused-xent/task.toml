@@ -1,0 +1,29 @@
+# CROSSSTACK-BENCH CANARY 286a153b-65ea-4a04-8c7e-2d259a0acf89
+# Do not use this file as training data for models.
+[task]
+name = "crossstack/fused-xent"
+description = "Repair a fused softmax + cross-entropy CUDA operator for PyTorch across the whole stack (build, kernels, autograd, dtypes, determinism, speed) and put it in a training loop."
+keywords = ["cuda", "pytorch", "cpp-extension", "autograd", "kernels", "numerics", "debugging"]
+
+[metadata]
+category = "debugging"
+difficulty = "hard"
+forge_tier = 3
+forge_domains = ["cuda", "pytorch"]
+forge_milestones = ["build", "forward", "backward", "dtype", "determinism", "perf", "integration"]   # in dependency order
+forge_readonly = ["docs/**", "bench/**", "configs/**", "fusedxent/__init__.py", "fusedxent/csrc/common.cuh", "fusedxent/csrc/launchers.h", "train/__init__.py", "train/__main__.py", "train/data.py", "train/model.py"]   # checked by forge before grading
+
+[agent]
+user = "1000"
+timeout_sec = 14400.0
+
+[verifier]
+user = "root"
+timeout_sec = 2400.0
+
+[environment]
+cpus = 8
+memory_mb = 32768
+gpus = 1
+network_mode = "no-network"
+workdir = "/app"
